@@ -6,16 +6,17 @@ import '../services/tracking_cache_service.dart';
 import 'tracking_details_screen.dart';
 import '../widgets/bookmark_card.dart';
 
-class BookmarksTabPage extends StatefulWidget {
-  const BookmarksTabPage({super.key});
+class BookmarksScren extends StatefulWidget {
+  const BookmarksScren({super.key});
 
   @override
-  State<BookmarksTabPage> createState() => _BookmarksTabPageState();
+  State<BookmarksScren> createState() => _BookmarksScrenState();
 }
 
-class _BookmarksTabPageState extends State<BookmarksTabPage> {
+class _BookmarksScrenState extends State<BookmarksScren> {
   final BookmarkService _bookmarkService = BookmarkService();
-  final EvropochtaTrackingService _trackingService = EvropochtaTrackingService();
+  final EvropochtaTrackingService _trackingService =
+      EvropochtaTrackingService();
   final TrackingCacheService _cacheService = TrackingCacheService();
 
   bool _isLoading = false;
@@ -66,7 +67,10 @@ class _BookmarksTabPageState extends State<BookmarksTabPage> {
     setState(() => _isLoading = false);
   }
 
-  Future<void> _openTrackingDetails(BuildContext context, String trackNumber) async {
+  Future<void> _openTrackingDetails(
+    BuildContext context,
+    String trackNumber,
+  ) async {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -85,10 +89,9 @@ class _BookmarksTabPageState extends State<BookmarksTabPage> {
     final wasDeleted = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => TrackingDetailsScreen(
-          trackNumber: trackNumber,
-          result: result,
-        ),
+        builder:
+            (_) =>
+                TrackingDetailsScreen(trackNumber: trackNumber, result: result),
       ),
     );
 
@@ -101,35 +104,40 @@ class _BookmarksTabPageState extends State<BookmarksTabPage> {
   Widget build(BuildContext context) {
     final bookmarks = _bookmarkService.bookmarks;
     final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Закладки')),
+      body: SafeArea(child: _build(bookmarks, theme)),
+    );
+  }
 
+  Widget _build(bookmarks, theme) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-if (bookmarks.isEmpty) {
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.bookmarks_outlined,
-            size: 64,
-            color: theme.colorScheme.primary,
+    if (bookmarks.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.bookmarks_outlined,
+                size: 64,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'У вас пока нет закладок.',
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Text(
-            'У вас пока нет закладок.',
-            style: theme.textTheme.bodyLarge,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
+        ),
+      );
+    }
 
     return RefreshIndicator(
       onRefresh: () => _loadBookmarks(refreshTracking: true),

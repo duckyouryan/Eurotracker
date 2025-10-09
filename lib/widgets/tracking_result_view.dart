@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/tracking_result.dart';
 import 'tracking_event_card.dart';
 import 'tracking_skeleton.dart';
-import 'dart:async';
 
 class TrackingResultView extends StatelessWidget {
   final bool isLoading;
@@ -25,7 +24,6 @@ class TrackingResultView extends StatelessWidget {
         child: TrackingSkeleton(),
       );
     }
-    Future.delayed(Duration(seconds: 5));
     if (result is TrackingSuccess) {
       final events = (result as TrackingSuccess).events;
       if (events.isEmpty) {

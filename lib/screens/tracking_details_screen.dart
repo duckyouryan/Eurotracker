@@ -38,6 +38,7 @@ class _TrackingDetailsScreenState extends State<TrackingDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        actionsPadding: EdgeInsets.only(right: 8),
         title: Text(widget.trackNumber),
         actions: [
           if (_isBookmarked)
@@ -48,13 +49,16 @@ class _TrackingDetailsScreenState extends State<TrackingDetailsScreen> {
             ),
         ],
       ),
-      body: result == null
-          ? const Center(child: Text('Нет данных об отслеживании.'))
-          : TrackingResultView(
-              isLoading: false,
-              result: result,
-              initialMessage: 'Нет данных для отображения.',
-            ),
+      body: SafeArea(
+        child:
+            result == null
+                ? const Center(child: Text('Нет данных об отслеживании.'))
+                : TrackingResultView(
+                  isLoading: false,
+                  result: result,
+                  initialMessage: 'Нет данных для отображения.',
+                ),
+      ),
     );
   }
 }

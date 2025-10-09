@@ -1,18 +1,21 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import '../models/tracking_result.dart';
 import '../services/bookmark_service.dart';
 import '../services/tracking_service.dart';
 import '../services/tracking_cache_service.dart';
 import '../widgets/tracking_result_view.dart';
+import 'package:evropochta_tracker/widgets/squircle_border.dart';
 
-class TrackingTabPage extends StatefulWidget {
-  const TrackingTabPage({super.key});
+class TrackingScreen extends StatefulWidget {
+  const TrackingScreen({super.key});
 
   @override
-  State<TrackingTabPage> createState() => _TrackingTabPageState();
+  State<TrackingScreen> createState() => _TrackingScreenState();
 }
 
-class _TrackingTabPageState extends State<TrackingTabPage> {
+class _TrackingScreenState extends State<TrackingScreen> {
   final _textController = TextEditingController();
   final _trackingService = EvropochtaTrackingService();
   final _cacheService = TrackingCacheService();
@@ -64,7 +67,10 @@ class _TrackingTabPageState extends State<TrackingTabPage> {
     if (result is TrackingSuccess &&
         result.events.isNotEmpty &&
         _bookmarkService.isBookmarked(trackNumber)) {
-      await _bookmarkService.upsertBookmark(trackNumber, result.events.first.comment);
+      await _bookmarkService.upsertBookmark(
+        trackNumber,
+        result.events.first.comment,
+      );
     }
 
     if (mounted) {
@@ -108,7 +114,10 @@ class _TrackingTabPageState extends State<TrackingTabPage> {
     if (result is TrackingSuccess &&
         result.events.isNotEmpty &&
         _bookmarkService.isBookmarked(trackNumber)) {
-      await _bookmarkService.upsertBookmark(trackNumber, result.events.first.comment);
+      await _bookmarkService.upsertBookmark(
+        trackNumber,
+        result.events.first.comment,
+      );
     }
 
     if (mounted) {
@@ -159,43 +168,48 @@ class _TrackingTabPageState extends State<TrackingTabPage> {
     });
   }
 
+  Color brighten(Color color, [double amount = 0.1]) {
+    final hsl = HSLColor.fromColor(color);
+    final hslBright = hsl.withLightness(
+      (hsl.lightness + amount).clamp(0.0, 1.0),
+    );
+    return hslBright.toColor();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: RefreshIndicator(
-            onRefresh: _refreshTracking,
-            child: TrackingResultView(
-              isLoading: _isLoading,
-              result: _result,
-              initialMessage: 'Введите трек-номер и нажмите поиск.',
+    return SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refreshTracking,
+              child: TrackingResultView(
+                isLoading: _isLoading,
+                result: _result,
+                initialMessage: 'Введите трек-номер и нажмите поиск.',
+              ),
             ),
           ),
-        ),
-        Container(
-          decoration: const BoxDecoration(
-            border: Border(
-              top: BorderSide(color: Colors.grey, width: 0.2),
-            ),
-          ),
-          child: Padding(
+          Padding(
             padding: const EdgeInsets.all(16),
             child: TextField(
+              textInputAction: TextInputAction.done,
               controller: _textController,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w300),
               decoration: InputDecoration(
-                labelText: 'Трек-номер',
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(width: 1.5),
-                ),
                 filled: true,
-                contentPadding:
-                    const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                fillColor: brighten(Theme.of(context).primaryColor, 0.08),
+                labelText: 'Трек-номер',
+                border: SquircleBorder(
+                  borderColor: Colors.transparent,
+                  borderWidth: 1,
+                  smoothness: 1,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 18,
+                  horizontal: 16,
+                ),
                 suffixIcon: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -207,9 +221,10 @@ class _TrackingTabPageState extends State<TrackingTabPage> {
                           _isBookmarked
                               ? Icons.star_rounded
                               : Icons.star_outline_rounded,
-                          color: _isBookmarked
-                              ? Colors.amber.shade700
-                              : Colors.grey.shade600,
+                          color:
+                              _isBookmarked
+                                  ? Colors.amber.shade700
+                                  : Colors.grey.shade600,
                         ),
                         tooltip: 'Добавить/удалить из закладок',
                         onPressed: _toggleBookmark,
@@ -224,26 +239,31 @@ class _TrackingTabPageState extends State<TrackingTabPage> {
                               ? Icons.close_rounded
                               : Icons.search,
                         ),
-                        onPressed: _isLoading
-                            ? null
-                            : (_searchedTrackNumber != null &&
-                                    _searchedTrackNumber ==
-                                        _textController.text.trim()
-                                ? _clearSearch
-                                : _trackPackage),
+                        onPressed:
+                            _isLoading
+                                ? null
+                                : (_searchedTrackNumber != null &&
+                                        _searchedTrackNumber ==
+                                            _textController.text.trim()
+                                    ? _clearSearch
+                                    : _trackPackage),
                       ),
                     ),
                   ],
                 ),
               ),
-              onSubmitted: _isLoading ? null : (_) => _trackPackage(),
+              onSubmitted:
+                  (_) => {
+                    _isLoading ? null : (_) => _trackPackage(),
+                    FocusScope.of(context).unfocus(),
+                  },
               onChanged: (text) {
                 setState(() {});
               },
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

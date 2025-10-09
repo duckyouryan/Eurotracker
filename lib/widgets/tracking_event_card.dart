@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/tracking_result.dart';
+import 'package:figma_squircle/figma_squircle.dart';
 
 class TrackingEventCard extends StatelessWidget {
   final TrackingEvent event;
@@ -27,7 +28,9 @@ class TrackingEventCard extends StatelessWidget {
 
   Color brighten(Color color, [double amount = 0.1]) {
     final hsl = HSLColor.fromColor(color);
-    final hslBright = hsl.withLightness((hsl.lightness + amount).clamp(0.0, 1.0));
+    final hslBright = hsl.withLightness(
+      (hsl.lightness + amount).clamp(0.0, 1.0),
+    );
     return hslBright.toColor();
   }
 
@@ -39,9 +42,12 @@ class TrackingEventCard extends StatelessWidget {
     final isFinalStatus = event.comment.contains('Почтовое отправление выдано');
 
     final lineColor = Colors.grey[700];
-    final iconBgColor = isFirst
-        ? (isFinalStatus ? Colors.green.shade600 : theme.colorScheme.primary)
-        : Colors.grey[800];
+    final iconBgColor =
+        isFirst
+            ? (isFinalStatus
+                ? Colors.green.shade600
+                : theme.colorScheme.primary)
+            : Colors.grey[800];
     final iconColor = Colors.white;
 
     final titleColor = isFirst ? Colors.white : Colors.white70;
@@ -63,15 +69,16 @@ class TrackingEventCard extends StatelessWidget {
               ),
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: iconBgColor,
-                  shape: BoxShape.circle,
+                  shape: SmoothRectangleBorder(
+                    borderRadius: SmoothBorderRadius(
+                      cornerRadius: 24,
+                      cornerSmoothing: 0.9,
+                    ),
+                  ),
                 ),
-                child: Icon(
-                  statusIcon,
-                  size: 22,
-                  color: iconColor,
-                ),
+                child: Icon(statusIcon, size: 22, color: iconColor),
               ),
               Expanded(
                 child: Container(
@@ -87,9 +94,14 @@ class TrackingEventCard extends StatelessWidget {
             child: Container(
               margin: EdgeInsets.only(bottom: isLast ? 0 : 16),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: cardBgColor,
-                borderRadius: BorderRadius.circular(12),
+                shape: SmoothRectangleBorder(
+                  borderRadius: SmoothBorderRadius(
+                    cornerRadius: 20,
+                    cornerSmoothing: 0.9,
+                  ),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +109,7 @@ class TrackingEventCard extends StatelessWidget {
                   Text(
                     event.comment,
                     style: TextStyle(
-                      fontWeight: FontWeight.w400,
+                      fontWeight: FontWeight.w300,
                       fontSize: 16,
                       color: titleColor,
                     ),
@@ -105,13 +117,23 @@ class TrackingEventCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.calendar_today, size: 14, color: subtitleColor),
+                      Icon(
+                        Icons.calendar_today,
+                        size: 14,
+                        color: subtitleColor,
+                      ),
                       const SizedBox(width: 8),
-                      Text(event.date, style: TextStyle(color: subtitleColor, fontSize: 14)),
+                      Text(
+                        event.date,
+                        style: TextStyle(color: subtitleColor, fontSize: 14),
+                      ),
                       const SizedBox(width: 16),
                       Icon(Icons.access_time, size: 14, color: subtitleColor),
                       const SizedBox(width: 8),
-                      Text(event.time, style: TextStyle(color: subtitleColor, fontSize: 14)),
+                      Text(
+                        event.time,
+                        style: TextStyle(color: subtitleColor, fontSize: 14),
+                      ),
                     ],
                   ),
                 ],

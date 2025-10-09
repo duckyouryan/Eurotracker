@@ -1,9 +1,25 @@
+
+import 'package:evropochta_tracker/screens/bookmarks_screen.dart';
 import 'package:flutter/material.dart';
-import 'screens/main_screen.dart';
+import 'main_screen.dart';
+import 'dart:ui';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   runApp(const MyApp());
+}
+
+Color getSystemAccentColor() {
+  Color? systemAccentColor;
+  if (SystemColor.platformProvidesSystemColors) {
+    if (PlatformDispatcher.instance.platformBrightness == Brightness.light) {
+      systemAccentColor = SystemColor.light.accentColor.value;
+    } else {
+      systemAccentColor = SystemColor.dark.accentColor.value;
+    }
+  }
+
+  return systemAccentColor ?? const Color(0xFF007AFF);
 }
 
 class MyApp extends StatelessWidget {
@@ -14,13 +30,19 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Трекер Европочты',
       debugShowCheckedModeBanner: false,
-        theme: ThemeData(
+      theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple, // Акцентный цвет
-          brightness: Brightness.dark, // Тёмная тема, если нужно
+          seedColor: getSystemAccentColor(),
+          brightness: Brightness.dark,
         ),
       ),
-      home: const MainScreen(),
+      initialRoute: '/',
+      routes: {
+        // When navigating to the "/" route, build the FirstScreen widget.
+        '/': (context) => const MainScreen(),
+        // When navigating to the "/second" route, build the SecondScreen widget.
+        '/bookmarks': (context) => const BookmarksScren(),
+      },
     );
   }
 }
