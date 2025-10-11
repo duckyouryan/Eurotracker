@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/tracking_result.dart';
 import 'tracking_event_card.dart';
-import 'tracking_skeleton.dart';
 
 class TrackingResultView extends StatelessWidget {
   final bool isLoading;
@@ -21,7 +20,15 @@ class TrackingResultView extends StatelessWidget {
     if (isLoading) {
       return const Padding(
         padding: EdgeInsets.all(16),
-        child: TrackingSkeleton(),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 24),
+          Text("Загружаем данные...")
+        ]
+        )
       );
     }
     if (result is TrackingSuccess) {

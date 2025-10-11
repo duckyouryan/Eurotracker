@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import '../models/tracking_result.dart';
 import '../services/bookmark_service.dart';
@@ -192,7 +190,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: TextField(
               textInputAction: TextInputAction.done,
               controller: _textController,
@@ -204,10 +202,10 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 border: SquircleBorder(
                   borderColor: Colors.transparent,
                   borderWidth: 1,
-                  smoothness: 1,
+                  smoothness: 0.9,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
-                  vertical: 18,
+                  vertical: 15,
                   horizontal: 16,
                 ),
                 suffixIcon: Row(

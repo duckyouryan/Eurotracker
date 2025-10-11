@@ -88,7 +88,7 @@ class TrackingEventCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           // Контент карточки
           Expanded(
             child: Container(
