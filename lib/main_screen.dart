@@ -1,4 +1,4 @@
-import 'package:evropochta_tracker/screens/bookmarks_screen.dart';
+import 'package:evrotracker/screens/bookmarks_screen.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'screens/tracking_screen.dart';

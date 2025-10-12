@@ -4,7 +4,7 @@ import '../services/bookmark_service.dart';
 import '../services/tracking_service.dart';
 import '../services/tracking_cache_service.dart';
 import '../widgets/tracking_result_view.dart';
-import 'package:evropochta_tracker/widgets/squircle_border.dart';
+import 'package:evrotracker/widgets/squircle_border.dart';
 
 class TrackingScreen extends StatefulWidget {
   const TrackingScreen({super.key});

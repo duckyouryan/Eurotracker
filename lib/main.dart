@@ -1,6 +1,5 @@
 
-import 'package:evropochta_tracker/screens/bookmarks_screen.dart';
-import 'package:evropochta_tracker/screens/tracking_screen.dart';
+import 'package:evrotracker/screens/tracking_screen.dart';
 import 'package:flutter/material.dart';
 import 'main_screen.dart';
 import 'dart:ui';
