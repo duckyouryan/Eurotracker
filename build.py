@@ -154,6 +154,7 @@ def build_ios(package_name, version, output_dir):
     copy_build(str(Path(output_dir) / f"{package_name}-{version}.ipa"),
                os.path.join(ios_dir, f"{package_name}-{version}.ipa"),
                "iOS")
+    os.remove(str(Path(output_dir) / f"{package_name}-{version}.ipa"))
     return True
 
 def build_android(package_name, version, output_dir):

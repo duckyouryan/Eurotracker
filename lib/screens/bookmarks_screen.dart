@@ -6,14 +6,14 @@ import '../services/tracking_cache_service.dart';
 import 'tracking_details_screen.dart';
 import '../widgets/bookmark_card.dart';
 
-class BookmarksScren extends StatefulWidget {
-  const BookmarksScren({super.key});
+class BookmarksScreen extends StatefulWidget {
+  const BookmarksScreen({super.key});
 
   @override
-  State<BookmarksScren> createState() => _BookmarksScrenState();
+  State<BookmarksScreen> createState() => _BookmarksScreenState();
 }
 
-class _BookmarksScrenState extends State<BookmarksScren> {
+class _BookmarksScreenState extends State<BookmarksScreen> {
   final BookmarkService _bookmarkService = BookmarkService();
   final EvropochtaTrackingService _trackingService =
       EvropochtaTrackingService();
@@ -104,13 +104,6 @@ class _BookmarksScrenState extends State<BookmarksScren> {
   Widget build(BuildContext context) {
     final bookmarks = _bookmarkService.bookmarks;
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Закладки')),
-      body: SafeArea(child: _build(bookmarks, theme)),
-    );
-  }
-
-  Widget _build(bookmarks, theme) {
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -129,10 +122,11 @@ class _BookmarksScrenState extends State<BookmarksScren> {
               ),
               const SizedBox(height: 16),
               Text(
-                'У вас пока нет закладок.',
+                'У вас пока нет отправлений.',
                 style: theme.textTheme.bodyLarge,
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 50),
             ],
           ),
         ),

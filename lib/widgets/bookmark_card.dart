@@ -80,7 +80,7 @@ class BookmarkCard extends StatelessWidget {
                 child: Text(
                   _formatStatus(bookmark.lastStatus),
                   style: theme.textTheme.bodyMedium,
-                  maxLines: 2,
+                  maxLines: 5,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

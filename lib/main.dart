@@ -1,5 +1,6 @@
 
 import 'package:evropochta_tracker/screens/bookmarks_screen.dart';
+import 'package:evropochta_tracker/screens/tracking_screen.dart';
 import 'package:flutter/material.dart';
 import 'main_screen.dart';
 import 'dart:ui';
@@ -41,7 +42,7 @@ class MyApp extends StatelessWidget {
         // When navigating to the "/" route, build the FirstScreen widget.
         '/': (context) => const MainScreen(),
         // When navigating to the "/second" route, build the SecondScreen widget.
-        '/bookmarks': (context) => const BookmarksScren(),
+        '/add': (context) => const TrackingScreen(),
       },
     );
   }

@@ -176,91 +176,96 @@ class _TrackingScreenState extends State<TrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _refreshTracking,
-              child: TrackingResultView(
-                isLoading: _isLoading,
-                result: _result,
-                initialMessage: 'Введите трек-номер и нажмите поиск.',
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: TextField(
-              textInputAction: TextInputAction.done,
-              controller: _textController,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w300),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: brighten(Theme.of(context).primaryColor, 0.08),
-                labelText: 'Трек-номер',
-                border: SquircleBorder(
-                  borderColor: Colors.transparent,
-                  borderWidth: 1,
-                  smoothness: 0.9,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 15,
-                  horizontal: 16,
-                ),
-                suffixIcon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (_searchedTrackNumber != null &&
-                        _searchedTrackNumber!.isNotEmpty &&
-                        _searchedTrackNumber == _textController.text.trim())
-                      IconButton(
-                        icon: Icon(
-                          _isBookmarked
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color:
-                              _isBookmarked
-                                  ? Colors.amber.shade700
-                                  : Colors.grey.shade600,
-                        ),
-                        tooltip: 'Добавить/удалить из закладок',
-                        onPressed: _toggleBookmark,
-                      ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: IconButton(
-                        icon: Icon(
-                          _searchedTrackNumber != null &&
-                                  _searchedTrackNumber ==
-                                      _textController.text.trim()
-                              ? Icons.close_rounded
-                              : Icons.search,
-                        ),
-                        onPressed:
-                            _isLoading
-                                ? null
-                                : (_searchedTrackNumber != null &&
-                                        _searchedTrackNumber ==
-                                            _textController.text.trim()
-                                    ? _clearSearch
-                                    : _trackPackage),
-                      ),
-                    ),
-                  ],
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Новое отправление")
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _refreshTracking,
+                child: TrackingResultView(
+                  isLoading: _isLoading,
+                  result: _result,
+                  initialMessage: 'Введите трек-номер и нажмите кнопку поиска.',
                 ),
               ),
-              onSubmitted:
-                  (_) => {
-                    _isLoading ? null : (_) => _trackPackage(),
-                    FocusScope.of(context).unfocus(),
-                  },
-              onChanged: (text) {
-                setState(() {});
-              },
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: TextField(
+                textInputAction: TextInputAction.done,
+                controller: _textController,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w300),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: brighten(Theme.of(context).primaryColor, 0.08),
+                  labelText: 'Трек-номер',
+                  border: SquircleBorder(
+                    borderColor: Colors.transparent,
+                    borderWidth: 1,
+                    smoothness: 0.9,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                    horizontal: 16,
+                  ),
+                  suffixIcon: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_searchedTrackNumber != null &&
+                          _searchedTrackNumber!.isNotEmpty &&
+                          _searchedTrackNumber == _textController.text.trim())
+                        IconButton(
+                          icon: Icon(
+                            _isBookmarked
+                                ? Icons.star_rounded
+                                : Icons.star_outline_rounded,
+                            color:
+                                _isBookmarked
+                                    ? Colors.amber.shade700
+                                    : Colors.grey.shade600,
+                          ),
+                          tooltip: 'Добавить/удалить из закладок',
+                          onPressed: _toggleBookmark,
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: IconButton(
+                          icon: Icon(
+                            _searchedTrackNumber != null &&
+                                    _searchedTrackNumber ==
+                                        _textController.text.trim()
+                                ? Icons.close_rounded
+                                : Icons.search,
+                          ),
+                          onPressed:
+                              _isLoading
+                                  ? null
+                                  : (_searchedTrackNumber != null &&
+                                          _searchedTrackNumber ==
+                                              _textController.text.trim()
+                                      ? _clearSearch
+                                      : _trackPackage),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                onSubmitted:
+                    (_) => {
+                      _isLoading ? null : (_) => _trackPackage(),
+                      FocusScope.of(context).unfocus(),
+                    },
+                onChanged: (text) {
+                  setState(() {});
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
