@@ -1,4 +1,4 @@
-import 'package:evrotracker/screens/tracking_screen.dart';
+import 'package:eurotracker/screens/tracking_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'main_screen.dart';

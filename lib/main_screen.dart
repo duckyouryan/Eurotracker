@@ -1,4 +1,5 @@
-import 'package:evrotracker/screens/bookmarks_screen.dart';
+import 'package:eurotracker/screens/about_screen.dart';
+import 'package:eurotracker/screens/bookmarks_screen.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
 
@@ -16,6 +17,18 @@ class _MainScreenState extends State<MainScreen> {
       appBar: AppBar(
         actionsPadding: EdgeInsets.only(right: 8),
         title: Text("Трекер Европочты"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'О приложении',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AboutScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: SafeArea(top: false, child: BookmarksScreen()),
       floatingActionButton: FloatingActionButton.extended(

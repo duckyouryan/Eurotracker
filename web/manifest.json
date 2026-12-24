@@ -1,6 +1,6 @@
 {
-    "name": "evrotracker",
-    "short_name": "evrotracker",
+    "name": "eurotracker",
+    "short_name": "eurotracker",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
