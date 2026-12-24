@@ -1,62 +1,70 @@
 import 'package:flutter/material.dart';
-import '../models/tracking_result.dart';
+
+import '../models/parcel.dart';
 import 'tracking_event_card.dart';
 
-class TrackingResultView extends StatelessWidget {
+class TrackingResultView extends StatefulWidget {
   final bool isLoading;
-  final TrackingResult? result;
+  final List<TrackingEvent>? events;
+  final String? error;
   final String? initialMessage;
 
   const TrackingResultView({
     super.key,
     required this.isLoading,
-    this.result,
+    this.events,
+    this.error,
     this.initialMessage,
   });
 
   @override
+  State<TrackingResultView> createState() => _TrackingResultViewState();
+}
+
+class _TrackingResultViewState extends State<TrackingResultView> {
+  // Один контроллер на время жизни экрана: раньше создавался в build(),
+  // из-за чего скролл сбрасывался при каждом ребилде.
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context); // ← вот сюда
-    if (isLoading) {
+    if (widget.isLoading) {
       return const Padding(
         padding: EdgeInsets.all(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 24),
-          Text("Загружаем данные...")
-        ]
-        )
+            CircularProgressIndicator(),
+            SizedBox(height: 24),
+            Text("Загружаем данные..."),
+          ],
+        ),
       );
     }
-    if (result is TrackingSuccess) {
-      final events = (result as TrackingSuccess).events;
-      if (events.isEmpty) {
-        return _buildInfoMessage(
-          icon: Icons.info_outline,
-          message: 'Информация об отслеживании не найдена.',
-        );
-      }
-
-      final scrollController = ScrollController();
-
+    final events = widget.events;
+    if (events != null) {
       return Scrollbar(
-        controller: scrollController,
+        controller: _scrollController,
         radius: const Radius.circular(8),
         thickness: 6,
         thumbVisibility: true,
         interactive: true,
         child: SingleChildScrollView(
-          controller: scrollController,
+          controller: _scrollController,
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
           child: Column(
             children: List.generate(events.length, (index) {
               final event = events[index];
               return TrackingEventCard(
                 event: event,
-                index: index,
                 isFirst: index == 0,
                 isLast: index == events.length - 1,
               );
@@ -64,16 +72,17 @@ class TrackingResultView extends StatelessWidget {
           ),
         ),
       );
-    } else if (result is TrackingFailure) {
+    } else if (widget.error != null) {
       return _buildInfoMessage(
         icon: Icons.error_outline,
-        message: 'Ошибка: ${(result as TrackingFailure).message}',
+        message: 'Ошибка: ${widget.error}',
         color: Colors.redAccent,
       );
     } else {
       return _buildInfoMessage(
         icon: Icons.search,
-        message: initialMessage ?? 'Здесь будут результаты отслеживания.',
+        message:
+            widget.initialMessage ?? 'Здесь будут результаты отслеживания.',
         color: theme.colorScheme.primary,
       );
     }

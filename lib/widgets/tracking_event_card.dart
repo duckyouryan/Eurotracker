@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
-import '../models/tracking_result.dart';
+
+import '../models/parcel.dart';
+import 'brighten.dart';
+
 import 'package:figma_squircle/figma_squircle.dart';
 
 class TrackingEventCard extends StatelessWidget {
   final TrackingEvent event;
-  final int index;
   final bool isFirst;
   final bool isLast;
 
   const TrackingEventCard({
     super.key,
     required this.event,
-    required this.index,
     this.isFirst = false,
     this.isLast = false,
   });
@@ -26,14 +27,6 @@ class TrackingEventCard extends StatelessWidget {
     return Icons.local_shipping_outlined;
   }
 
-  Color brighten(Color color, [double amount = 0.1]) {
-    final hsl = HSLColor.fromColor(color);
-    final hslBright = hsl.withLightness(
-      (hsl.lightness + amount).clamp(0.0, 1.0),
-    );
-    return hslBright.toColor();
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -42,17 +35,14 @@ class TrackingEventCard extends StatelessWidget {
     final isFinalStatus = event.comment.contains('Почтовое отправление выдано');
 
     final lineColor = Colors.grey[700];
-    final iconBgColor =
-        isFirst
-            ? (isFinalStatus
-                ? Colors.green.shade600
-                : theme.colorScheme.primary)
-            : Colors.grey[800];
+    final iconBgColor = isFirst
+        ? (isFinalStatus ? Colors.green.shade600 : theme.colorScheme.primary)
+        : Colors.grey[800];
     final iconColor = Colors.white;
 
     final titleColor = isFirst ? Colors.white : Colors.white70;
     final subtitleColor = Colors.grey[400];
-    final cardBgColor = brighten(theme.canvasColor, 0.05);
+    final cardBgColor = theme.canvasColor.brighten(0.05);
 
     return IntrinsicHeight(
       child: Row(

@@ -1,4 +1,4 @@
-package gangsta0607.evropochta_tracker_app
+package com.fuckyouryan.eurotracker
 
 import io.flutter.embedding.android.FlutterActivity
 

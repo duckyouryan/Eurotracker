@@ -1,7 +1,6 @@
 import 'package:evrotracker/screens/bookmarks_screen.dart';
 import 'package:figma_squircle/figma_squircle.dart';
 import 'package:flutter/material.dart';
-import 'screens/tracking_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -18,7 +17,7 @@ class _MainScreenState extends State<MainScreen> {
         actionsPadding: EdgeInsets.only(right: 8),
         title: Text("Трекер Европочты"),
       ),
-      body: BookmarksScreen(),
+      body: SafeArea(top: false, child: BookmarksScreen()),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.pushNamed(context, '/add');
@@ -26,7 +25,10 @@ class _MainScreenState extends State<MainScreen> {
         label: Text("Добавить отправление"),
         icon: Icon(Icons.add),
         shape: SmoothRectangleBorder(
-          borderRadius: SmoothBorderRadius(cornerRadius: 20, cornerSmoothing: 3)
+          borderRadius: SmoothBorderRadius(
+            cornerRadius: 20,
+            cornerSmoothing: 3,
+          ),
         ),
       ),
     );

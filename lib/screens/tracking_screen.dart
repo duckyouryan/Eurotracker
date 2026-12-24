@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import '../models/tracking_result.dart';
+
+import '../models/parcel.dart';
 import '../services/bookmark_service.dart';
 import '../services/tracking_service.dart';
-import '../services/tracking_cache_service.dart';
+import '../widgets/brighten.dart';
+import '../widgets/snack.dart';
+import '../widgets/squircle_border.dart';
 import '../widgets/tracking_result_view.dart';
-import 'package:evrotracker/widgets/squircle_border.dart';
 
 class TrackingScreen extends StatefulWidget {
   const TrackingScreen({super.key});
@@ -15,144 +17,81 @@ class TrackingScreen extends StatefulWidget {
 
 class _TrackingScreenState extends State<TrackingScreen> {
   final _textController = TextEditingController();
-  final _trackingService = EvropochtaTrackingService();
-  final _cacheService = TrackingCacheService();
-  final _bookmarkService = BookmarkService();
+  final _store = BookmarkService();
 
   bool _isLoading = false;
-  TrackingResult? _result;
-  bool _isBookmarked = false;
-  String? _searchedTrackNumber;
+  Parcel? _parcel;
+  String? _error;
+  String? _searched;
 
-  @override
-  void initState() {
-    super.initState();
-    _textController.addListener(_checkBookmarkStatus);
-    _bookmarkService.addListener(_onBookmarksChanged);
-  }
+  bool get _showsSearched =>
+      _searched != null && _searched == _textController.text.trim();
 
   @override
   void dispose() {
-    _bookmarkService.removeListener(_onBookmarksChanged);
     _textController.dispose();
     super.dispose();
   }
 
-  void _onBookmarksChanged() {
-    // Обновляем статус закладки, если трек совпадает с текущим поиском
-    final trackNumber = _searchedTrackNumber;
-    if (trackNumber != null && mounted) {
-      final bookmarked = _bookmarkService.isBookmarked(trackNumber);
-      if (bookmarked != _isBookmarked) {
-        setState(() {
-          _isBookmarked = bookmarked;
-        });
-      }
-    }
-  }
-
-  Future<void> _refreshTracking() async {
-    final trackNumber = _searchedTrackNumber;
-    if (trackNumber == null || trackNumber.isEmpty) return;
-
-    setState(() {
-      _isLoading = true;
-    });
-
-    final result = await _trackingService.getTrackingData(trackNumber);
-    await _cacheService.set(trackNumber, result);
-
-    if (result is TrackingSuccess &&
-        result.events.isNotEmpty &&
-        _bookmarkService.isBookmarked(trackNumber)) {
-      await _bookmarkService.upsertBookmark(
-        trackNumber,
-        result.events.first.comment,
-      );
-    }
-
-    if (mounted) {
+  Future<void> _load(String number, {bool force = false}) async {
+    setState(() => _isLoading = true);
+    try {
+      final parcel = await _store.load(number, force: force);
+      if (!mounted) return;
       setState(() {
-        _isLoading = false;
-        _result = result;
+        _parcel = parcel;
+        _error = null;
       });
-    }
-  }
-
-  Future<void> _checkBookmarkStatus() async {
-    final trackNumber = _textController.text.trim();
-    if (trackNumber == _searchedTrackNumber) {
-      final isBookmarked = _bookmarkService.isBookmarked(trackNumber);
-      if (mounted && _isBookmarked != isBookmarked) {
-        setState(() => _isBookmarked = isBookmarked);
+    } catch (e) {
+      if (!mounted) return;
+      if (_parcel != null) {
+        showSnack(context, staleMessage);
+      } else {
+        final saved = _store.find(number);
+        if (saved != null && saved.events.isNotEmpty) {
+          setState(() => _parcel = saved);
+          showSnack(context, staleMessage);
+        } else {
+          setState(() => _error = errorText(e));
+        }
       }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<void> _trackPackage() async {
-    final trackNumber = _textController.text.trim();
-    if (trackNumber.isEmpty) return;
+    final number = _textController.text.trim();
+    if (number.isEmpty) return;
 
     FocusScope.of(context).unfocus();
-
     setState(() {
-      _isLoading = true;
-      _result = null;
-      _searchedTrackNumber = trackNumber;
+      _searched = number;
+      _parcel = null;
+      _error = null;
     });
+    await _load(number);
+  }
 
-    await _checkBookmarkStatus();
-
-    TrackingResult? result = await _cacheService.get(trackNumber);
-    if (result == null) {
-      result = await _trackingService.getTrackingData(trackNumber);
-      await _cacheService.set(trackNumber, result);
-    }
-
-    if (result is TrackingSuccess &&
-        result.events.isNotEmpty &&
-        _bookmarkService.isBookmarked(trackNumber)) {
-      await _bookmarkService.upsertBookmark(
-        trackNumber,
-        result.events.first.comment,
-      );
-    }
-
-    if (mounted) {
-      setState(() {
-        _isLoading = false;
-        _result = result;
-      });
-    }
+  Future<void> _refreshTracking() async {
+    final number = _searched;
+    if (number == null || _isLoading) return;
+    await _load(number, force: true);
   }
 
   Future<void> _toggleBookmark() async {
-    final trackNumber = _searchedTrackNumber;
-    if (trackNumber == null || trackNumber.isEmpty) return;
+    final number = _searched;
+    if (number == null) return;
 
-    if (_isBookmarked) {
-      await _bookmarkService.removeBookmark(trackNumber);
-    } else {
-      await _addBookmarkWithTrackingData(trackNumber);
-    }
-
-    await _checkBookmarkStatus();
-  }
-
-  Future<void> _addBookmarkWithTrackingData(String trackNumber) async {
-    final cachedResult = await _cacheService.get(trackNumber);
-
-    if (cachedResult is TrackingSuccess && cachedResult.events.isNotEmpty) {
-      final lastStatus = cachedResult.events.first.comment;
-      await _bookmarkService.upsertBookmark(trackNumber, lastStatus);
-    } else {
-      final freshResult = await _trackingService.getTrackingData(trackNumber);
-      if (freshResult is TrackingSuccess && freshResult.events.isNotEmpty) {
-        await _cacheService.set(trackNumber, freshResult);
-        final lastStatus = freshResult.events.first.comment;
-        await _bookmarkService.upsertBookmark(trackNumber, lastStatus);
+    try {
+      if (_store.find(number) != null) {
+        await _store.remove(number);
       } else {
-        throw Exception("Невозможно сохранить: нет данных об отправлении");
+        await _store.add(_parcel ?? await _store.load(number));
+      }
+    } catch (e) {
+      if (mounted) {
+        showSnack(context, 'Не удалось изменить закладку: ${errorText(e)}');
       }
     }
   }
@@ -160,26 +99,16 @@ class _TrackingScreenState extends State<TrackingScreen> {
   void _clearSearch() {
     _textController.clear();
     setState(() {
-      _result = null;
-      _searchedTrackNumber = null;
-      _isBookmarked = false;
+      _searched = null;
+      _parcel = null;
+      _error = null;
     });
-  }
-
-  Color brighten(Color color, [double amount = 0.1]) {
-    final hsl = HSLColor.fromColor(color);
-    final hslBright = hsl.withLightness(
-      (hsl.lightness + amount).clamp(0.0, 1.0),
-    );
-    return hslBright.toColor();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Новое отправление")
-      ),
+      appBar: AppBar(title: Text("Новое отправление")),
       body: SafeArea(
         child: Column(
           children: [
@@ -188,80 +117,78 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 onRefresh: _refreshTracking,
                 child: TrackingResultView(
                   isLoading: _isLoading,
-                  result: _result,
+                  events: _parcel?.events,
+                  error: _error,
                   initialMessage: 'Введите трек-номер и нажмите кнопку поиска.',
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: TextField(
-                textInputAction: TextInputAction.done,
-                controller: _textController,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w300),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: brighten(Theme.of(context).primaryColor, 0.08),
-                  labelText: 'Трек-номер',
-                  border: SquircleBorder(
-                    borderColor: Colors.transparent,
-                    borderWidth: 1,
-                    smoothness: 0.9,
+            ListenableBuilder(
+              listenable: Listenable.merge([_store, _textController]),
+              builder: (context, _) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: TextField(
+                  textInputAction: TextInputAction.done,
+                  controller: _textController,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w300,
                   ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 15,
-                    horizontal: 16,
-                  ),
-                  suffixIcon: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (_searchedTrackNumber != null &&
-                          _searchedTrackNumber!.isNotEmpty &&
-                          _searchedTrackNumber == _textController.text.trim())
-                        IconButton(
-                          icon: Icon(
-                            _isBookmarked
-                                ? Icons.star_rounded
-                                : Icons.star_outline_rounded,
-                            color:
-                                _isBookmarked
-                                    ? Colors.amber.shade700
-                                    : Colors.grey.shade600,
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: Theme.of(context).primaryColor.brighten(0.08),
+                    labelText: 'Трек-номер',
+                    border: SquircleBorder(
+                      borderColor: Colors.transparent,
+                      borderWidth: 1,
+                      smoothness: 0.9,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 15,
+                      horizontal: 16,
+                    ),
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_showsSearched)
+                          IconButton(
+                            icon: Icon(
+                              _store.find(_searched!) != null
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
+                              color: _store.find(_searched!) != null
+                                  ? Colors.amber.shade700
+                                  : Colors.grey.shade600,
+                            ),
+                            tooltip: 'Добавить/удалить из закладок',
+                            onPressed: _toggleBookmark,
                           ),
-                          tooltip: 'Добавить/удалить из закладок',
-                          onPressed: _toggleBookmark,
-                        ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: IconButton(
-                          icon: Icon(
-                            _searchedTrackNumber != null &&
-                                    _searchedTrackNumber ==
-                                        _textController.text.trim()
-                                ? Icons.close_rounded
-                                : Icons.search,
-                          ),
-                          onPressed:
-                              _isLoading
-                                  ? null
-                                  : (_searchedTrackNumber != null &&
-                                          _searchedTrackNumber ==
-                                              _textController.text.trim()
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: IconButton(
+                            icon: Icon(
+                              _showsSearched
+                                  ? Icons.close_rounded
+                                  : Icons.search,
+                            ),
+                            onPressed: _isLoading
+                                ? null
+                                : (_showsSearched
                                       ? _clearSearch
                                       : _trackPackage),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
+                  onSubmitted: (_) {
+                    if (!_isLoading) _trackPackage();
+                    FocusScope.of(context).unfocus();
+                  },
                 ),
-                onSubmitted:
-                    (_) => {
-                      _isLoading ? null : (_) => _trackPackage(),
-                      FocusScope.of(context).unfocus(),
-                    },
-                onChanged: (text) {
-                  setState(() {});
-                },
               ),
             ),
           ],

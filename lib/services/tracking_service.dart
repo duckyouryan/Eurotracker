@@ -3,130 +3,96 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:html/parser.dart' as html_parser;
-import 'package:html/dom.dart' as dom;
-import 'package:webview_flutter/webview_flutter.dart';
 
-import '../models/tracking_result.dart';
+import '../models/parcel.dart';
+import 'tracking_http_client.dart'
+    if (dart.library.io) 'tracking_http_client_io.dart';
 
-class EvropochtaTrackingService {
-  static const String _baseUrl = "https://evropochta.by/?number=";
-  static const String _tableSelector = ".tracking-table";
-  static const String _errorSelector = ".tracking-error";
-  static const String _combinedSelector = "$_tableSelector, $_errorSelector";
+const _userAgent =
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 '
+    '(KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
 
-  late final WebViewController controller;
+final _client = createTrackingHttpClient();
 
-  // Completer будет создаваться заново для каждого запроса
-  Completer<TrackingResult>? _completer;
+const _loadError = 'Не удалось загрузить данные. Проверьте соединение';
 
-  // ИСПРАВЛЕНИЕ: Вся настройка контроллера происходит здесь, ОДИН РАЗ.
-  EvropochtaTrackingService() {
-    controller = WebViewController();
+class TrackingException implements Exception {
+  final String message;
 
-    const String jsToExecute = """
-      const selector = '$_combinedSelector';
-      const maxTries = 150; 
-      let tries = 0;
-      const interval = setInterval(() => {
-        const element = document.querySelector(selector);
-        if (element) {
-          clearInterval(interval);
-          const result = {
-            type: element.className.includes('tracking-table') ? 'table' : 'error',
-            html: element.innerHTML
-          };
-          FlutterBridge.postMessage(JSON.stringify(result));
-        } else if (++tries > maxTries) {
-          clearInterval(interval);
-          const captcha = document.querySelector('#captcha');
-          const errorMsg = captcha ? 'Обнаружена капча' : 'Элемент не найден после ' + maxTries + ' попыток';
-          FlutterBridge.postMessage(JSON.stringify({type: 'error', html: errorMsg}));
-        }
-      }, 100);
-    """;
+  TrackingException(this.message);
+}
 
-    controller
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel(
-        'FlutterBridge',
-        onMessageReceived: (JavaScriptMessage message) {
-          if (_completer == null || _completer!.isCompleted) return;
-          
-          debugPrint("--- [DEBUG] Получено сообщение от JS: ${message.message} ---");
+String errorText(Object error) =>
+    error is TrackingException ? error.message : 'Что-то пошло не так';
 
-          try {
-            final jsonResult = jsonDecode(message.message) as Map<String, dynamic>;
-            final type = jsonResult['type'] as String;
-            final html = jsonResult['html'] as String;
+Future<List<TrackingEvent>> fetchTracking(String trackNumber) async {
+  final number = trackNumber.replaceAll(RegExp(r'\s+'), '');
+  if (number.isEmpty) {
+    throw TrackingException('Укажите номер отправления');
+  }
 
-            if (type == 'table') {
-              final events = _parseTrackingTable(html);
-              _completer!.complete(TrackingSuccess(events));
-            } else {
-              final doc = html_parser.parse(html);
-              final errorText = doc.body?.text.trim() ?? 'Неизвестная ошибка из JS';
-              _completer!.complete(TrackingFailure(errorText));
-            }
-          } catch (e) {
-            _completer!.complete(TrackingFailure("Ошибка парсинга ответа от WebView: $e"));
-          }
-        },
-      )
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (String url) {
-            debugPrint("[DEBUG] Загрузка страницы началась: $url");
-          },
-          onPageFinished: (String url) {
-            debugPrint("[DEBUG] Загрузка страницы ЗАВЕРШЕНА. Внедряем JS.");
-            controller.runJavaScript(jsToExecute);
-          },
-          onWebResourceError: (WebResourceError error) {
-            if (_completer == null || _completer!.isCompleted) return;
-            debugPrint("--- [DEBUG] КРИТИЧЕСКАЯ ОШИБКА WebResourceError ---");
-            debugPrint("Код ошибки: ${error.errorCode}");
-            debugPrint("Описание: ${error.description}");
-            debugPrint("URL: ${error.url}");
-            debugPrint("------------------------------------------");
-            _completer!.complete(TrackingFailure(
-              "Ошибка загрузки ресурса: ${error.description} (код: ${error.errorCode})"
-            ));
-          },
+  final Object? decoded;
+  try {
+    final uri = Uri.https('evropochta.by', '/mvc/application/ops/tracking/', {
+      'number': number,
+    });
+    final response = await _client
+        .get(
+          uri,
+          headers: kIsWeb
+              ? null
+              : {
+                  'User-Agent': _userAgent,
+                  'Accept': 'application/json, text/plain, */*',
+                  'Referer': 'https://evropochta.by/',
+                },
+        )
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) throw TrackingException(_loadError);
+    decoded = jsonDecode(utf8.decode(response.bodyBytes));
+  } on TrackingException {
+    rethrow;
+  } on TimeoutException {
+    throw TrackingException('Превышено время ожидания ответа от сайта');
+  } catch (e) {
+    debugPrint('fetchTracking($number) failed: $e');
+    throw TrackingException(_loadError);
+  }
+
+  if (decoded is List) {
+    final events = <TrackingEvent>[];
+    for (final item in decoded) {
+      if (item is! Map) continue;
+      final parts = (item['timeX'] ?? '').toString().trim().split(
+        RegExp(r'\s+'),
+      );
+      final comment =
+          html_parser
+              .parseFragment((item['client_info'] ?? '').toString())
+              .text
+              ?.trim() ??
+          '';
+      if (comment.isEmpty && parts.first.isEmpty) continue;
+      events.add(
+        TrackingEvent(
+          date: parts.first,
+          time: parts.length > 1 ? parts[1] : '',
+          comment: comment,
         ),
       );
-  }
-
-  // ИСПРАВЛЕНИЕ: Этот метод теперь только загружает URL и ждет ответа
-  Future<TrackingResult> getTrackingData(String trackNumber,
-      {Duration timeout = const Duration(seconds: 20)}) async {
-    final url = '$_baseUrl$trackNumber';
-    _completer = Completer<TrackingResult>();
-
-    debugPrint("--- [DEBUG] Начинаем отслеживание. URL: $url ---");
-    
-    try {
-      await controller.loadRequest(Uri.parse(url));
-      return await _completer!.future.timeout(timeout);
-    } on TimeoutException {
-      debugPrint("[DEBUG] КРИТИЧЕСКАЯ ОШИБКА: Превышен общий таймаут операции.");
-      return TrackingFailure("Превышено время ожидания ответа от сайта.");
-    } catch (e) {
-      debugPrint("[DEBUG] КРИТИЧЕСКАЯ ОШИБКА в блоке try-catch: $e");
-      return TrackingFailure("Непредвиденная ошибка: ${e.toString()}");
     }
-  }
-
-  List<TrackingEvent> _parseTrackingTable(String html) {
-    final document = html_parser.parse(html);
-    final items = document.querySelectorAll('.tracking-table-item');
-    final List<TrackingEvent> events = [];
-
-    for (dom.Element item in items) {
-      final date = item.querySelector('.date')?.text.trim() ?? '';
-      final time = item.querySelector('.time')?.text.trim() ?? '';
-      final comment = item.querySelector('.comment')?.text.trim() ?? '';
-      events.add(TrackingEvent(date: date, time: time, comment: comment));
-    }
+    if (events.isEmpty) throw TrackingException('Неправильный трек-номер');
     return events;
   }
+
+  if (decoded is Map && decoded['Error'] != null) {
+    if (decoded['Error'] == 100) {
+      throw TrackingException(
+        (decoded['ErrorDescription'] ?? 'Укажите номер отправления').toString(),
+      );
+    }
+    throw TrackingException('Неправильный трек-номер');
+  }
+
+  throw TrackingException(_loadError);
 }

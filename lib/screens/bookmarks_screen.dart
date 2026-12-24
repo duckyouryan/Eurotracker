@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import '../models/tracking_result.dart';
+
+import '../models/parcel.dart';
 import '../services/bookmark_service.dart';
 import '../services/tracking_service.dart';
-import '../services/tracking_cache_service.dart';
-import 'tracking_details_screen.dart';
 import '../widgets/bookmark_card.dart';
+import '../widgets/snack.dart';
+import 'tracking_details_screen.dart';
 
 class BookmarksScreen extends StatefulWidget {
   const BookmarksScreen({super.key});
@@ -14,95 +15,92 @@ class BookmarksScreen extends StatefulWidget {
 }
 
 class _BookmarksScreenState extends State<BookmarksScreen> {
-  final BookmarkService _bookmarkService = BookmarkService();
-  final EvropochtaTrackingService _trackingService =
-      EvropochtaTrackingService();
-  final TrackingCacheService _cacheService = TrackingCacheService();
+  final _store = BookmarkService();
 
-  bool _isLoading = false;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _bookmarkService.addListener(_onBookmarksChanged);
-    _loadBookmarks();
+    _store.addListener(_onBookmarksChanged);
+    _store.ready.then(
+      (_) => _finishLoading(),
+      onError: (_) {
+        _finishLoading();
+        if (mounted) showSnack(context, 'Не удалось прочитать закладки');
+      },
+    );
   }
 
   @override
   void dispose() {
-    _bookmarkService.removeListener(_onBookmarksChanged);
+    _store.removeListener(_onBookmarksChanged);
     super.dispose();
   }
 
   void _onBookmarksChanged() {
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
-  Future<void> _loadBookmarks({bool refreshTracking = false}) async {
-    setState(() => _isLoading = true);
+  void _finishLoading() {
+    if (mounted) setState(() => _isLoading = false);
+  }
 
-    // Обновляем внутренний список из SharedPreferences (в BookmarkService)
-    await _bookmarkService.loadBookmarks();
-
-    if (refreshTracking) {
-      final bookmarks = _bookmarkService.bookmarks;
-      for (final b in bookmarks) {
+  Future<void> _refreshAll() async {
+    final bookmarks = _store.bookmarks;
+    var failed = 0;
+    await Future.wait(
+      bookmarks.map((b) async {
         try {
-          final fresh = await _trackingService.getTrackingData(b.trackNumber);
-          await _cacheService.set(b.trackNumber, fresh);
-          if (fresh is TrackingSuccess && fresh.events.isNotEmpty) {
-            await _bookmarkService.upsertBookmark(
-              b.trackNumber,
-              fresh.events.first.comment,
-            );
-          }
+          await _store.load(b.trackNumber, force: true);
         } catch (_) {
-          // Игнорируем ошибки при обновлении
+          failed++;
         }
-      }
+      }),
+    );
+    if (mounted && failed > 0) {
+      showSnack(context, 'Не удалось обновить: $failed из ${bookmarks.length}');
     }
-
-    setState(() => _isLoading = false);
   }
 
-  Future<void> _openTrackingDetails(
-    BuildContext context,
-    String trackNumber,
-  ) async {
-    showDialog(
+  Future<void> _openTrackingDetails(String trackNumber) async {
+    final navigator = Navigator.of(context);
+    final dialog = DialogRoute<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(child: CircularProgressIndicator()),
     );
+    navigator.push(dialog);
 
-    TrackingResult? result = await _cacheService.get(trackNumber);
-    if (result == null) {
-      result = await _trackingService.getTrackingData(trackNumber);
-      await _cacheService.set(trackNumber, result);
+    Parcel? parcel;
+    String? error;
+    var cancelled = false;
+    try {
+      parcel = await _store.load(trackNumber);
+    } catch (e) {
+      error = errorText(e);
+      final saved = _store.find(trackNumber);
+      if (saved != null && saved.events.isNotEmpty) parcel = saved;
+    } finally {
+      cancelled = !dialog.isActive;
+      if (!cancelled) navigator.removeRoute(dialog);
     }
+    if (cancelled || !mounted) return;
 
-    if (!context.mounted) return;
-    Navigator.pop(context);
-
-    final wasDeleted = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder:
-            (_) =>
-                TrackingDetailsScreen(trackNumber: trackNumber, result: result),
+    await navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => TrackingDetailsScreen(
+          trackNumber: trackNumber,
+          parcel: parcel,
+          error: error,
+        ),
       ),
     );
-
-    if (wasDeleted == true) {
-      await _loadBookmarks();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bookmarks = _bookmarkService.bookmarks;
+    final bookmarks = _store.bookmarks;
     final theme = Theme.of(context);
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -134,16 +132,37 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: () => _loadBookmarks(refreshTracking: true),
-      child: ListView.separated(
-        padding: const EdgeInsets.all(16),
-        itemCount: bookmarks.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final bookmark = bookmarks[index];
-          return BookmarkCard(
-            bookmark: bookmark,
-            onTap: () => _openTrackingDetails(context, bookmark.trackNumber),
+      onRefresh: _refreshAll,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Адаптивная сетка: ширина экрана / 600 с округлением вверх —
+          // <=600px одна карточка, <=1200 две, <=1800 три и т.д.
+          const breakpoint = 600.0;
+          const spacing = 12.0;
+          final columns = (constraints.maxWidth / breakpoint).ceil().clamp(
+            1,
+            100,
+          );
+          final cardWidth =
+              (constraints.maxWidth - 32 - spacing * (columns - 1)) / columns;
+
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            child: Wrap(
+              spacing: spacing,
+              runSpacing: spacing,
+              children: [
+                for (final bookmark in bookmarks)
+                  SizedBox(
+                    width: cardWidth,
+                    child: BookmarkCard(
+                      bookmark: bookmark,
+                      onTap: () => _openTrackingDetails(bookmark.trackNumber),
+                    ),
+                  ),
+              ],
+            ),
           );
         },
       ),

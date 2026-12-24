@@ -1,7 +1,8 @@
-
 import 'package:evrotracker/screens/tracking_screen.dart';
 import 'package:flutter/material.dart';
+
 import 'main_screen.dart';
+
 import 'dart:ui';
 
 void main() {
@@ -27,13 +28,22 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: getSystemAccentColor(),
+      brightness: Brightness.dark,
+    );
+
     return MaterialApp(
       title: 'Трекер Европочты',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: getSystemAccentColor(),
-          brightness: Brightness.dark,
+        colorScheme: colorScheme,
+        // Фон у AppBar всегда, а не только когда под ним скроллится контент:
+        // без этого M3 делает бар прозрачным/в цвет фона на месте.
+        appBarTheme: AppBarThemeData(
+          backgroundColor: colorScheme.surfaceContainerHigh,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
         ),
       ),
       initialRoute: '/',

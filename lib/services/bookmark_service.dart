@@ -1,98 +1,96 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class Bookmark {
-  final String trackNumber;
-  final String lastStatus;
-  final DateTime lastChecked;
-
-  Bookmark({
-    required this.trackNumber,
-    required this.lastStatus,
-    required this.lastChecked,
-  });
-
-  factory Bookmark.fromJson(Map<String, dynamic> jsonMap) {
-    return Bookmark(
-      trackNumber: jsonMap['trackNumber'],
-      lastStatus: jsonMap['lastStatus'],
-      lastChecked: DateTime.fromMillisecondsSinceEpoch(jsonMap['lastChecked']),
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'trackNumber': trackNumber,
-      'lastStatus': lastStatus,
-      'lastChecked': lastChecked.millisecondsSinceEpoch,
-    };
-  }
-}
+import '../models/parcel.dart';
+import 'tracking_service.dart';
 
 class BookmarkService extends ChangeNotifier {
-  static final BookmarkService _instance = BookmarkService._internal();
+  static final BookmarkService _instance = BookmarkService._();
 
-  factory BookmarkService() {
-    return _instance;
-  }
+  factory BookmarkService() => _instance;
 
-  BookmarkService._internal() {
-    loadBookmarks();
-  }
+  BookmarkService._();
 
   static const _key = 'smart_bookmarks';
+  static const _freshFor = Duration(minutes: 30);
 
-  List<Bookmark> _bookmarks = [];
+  late final Future<void> ready = _read();
 
-  List<Bookmark> get bookmarks => List.unmodifiable(_bookmarks);
+  final List<Parcel> _bookmarks = [];
 
-  Future<void> loadBookmarks() async {
+  List<Parcel> get bookmarks => List.unmodifiable(_bookmarks);
+
+  Parcel? find(String trackNumber) {
+    for (final b in _bookmarks) {
+      if (b.trackNumber == trackNumber) return b;
+    }
+    return null;
+  }
+
+  Future<void> _read() async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String> bookmarksJson = prefs.getStringList(_key) ?? [];
-    _bookmarks = bookmarksJson.map((jsonString) {
-      final jsonMap = jsonDecode(jsonString) as Map<String, dynamic>;
-      return Bookmark.fromJson(jsonMap);
-    }).toList();
+    for (final json in prefs.getStringList(_key) ?? <String>[]) {
+      try {
+        final parcel = Parcel.fromJson(
+          jsonDecode(json) as Map<String, dynamic>,
+        );
+        if (parcel.trackNumber.isNotEmpty) _bookmarks.add(parcel);
+      } catch (e) {
+        debugPrint('Bookmark skipped: $e');
+      }
+    }
+    for (final key in prefs.getKeys().toList()) {
+      if (key.startsWith('cache_')) await prefs.remove(key);
+    }
     notifyListeners();
   }
 
-  Future<void> _saveBookmarks() async {
+  Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
-    final List<String> bookmarksJson =
-        _bookmarks.map((b) => jsonEncode(b.toJson())).toList();
-    await prefs.setStringList(_key, bookmarksJson);
+    await prefs.setStringList(_key, [
+      for (final b in _bookmarks) jsonEncode(b.toJson()),
+    ]);
+    notifyListeners();
   }
 
-  Future<void> upsertBookmark(String trackNumber, String lastStatus) async {
-    _bookmarks.removeWhere((b) => b.trackNumber == trackNumber);
+  Future<Parcel> load(String trackNumber, {bool force = false}) async {
+    await ready;
+    final saved = find(trackNumber);
+    if (!force &&
+        saved != null &&
+        saved.events.isNotEmpty &&
+        DateTime.now().difference(saved.lastChecked) < _freshFor) {
+      return saved;
+    }
 
-    final newBookmark = Bookmark(
+    final events = await fetchTracking(trackNumber);
+    final fresh = Parcel(
       trackNumber: trackNumber,
-      lastStatus: lastStatus,
+      lastStatus: events.first.comment,
       lastChecked: DateTime.now(),
+      events: events,
     );
 
-    _bookmarks.insert(0, newBookmark);
-    await _saveBookmarks();
-    notifyListeners();
-  }
-
-  Future<void> removeBookmark(String trackNumber) async {
-    _bookmarks.removeWhere((b) => b.trackNumber == trackNumber);
-    await _saveBookmarks();
-    notifyListeners();
-  }
-
-  bool isBookmarked(String trackNumber) {
-    return _bookmarks.any((b) => b.trackNumber == trackNumber);
-  }
-
-  Bookmark? getByTrack(String trackNumber) {
-    try {
-      return _bookmarks.firstWhere((b) => b.trackNumber == trackNumber);
-    } catch (_) {
-      return null;
+    final index = _bookmarks.indexWhere((b) => b.trackNumber == trackNumber);
+    if (index != -1) {
+      _bookmarks[index] = fresh;
+      await _save();
     }
+    return fresh;
+  }
+
+  Future<void> add(Parcel parcel) async {
+    await ready;
+    _bookmarks.removeWhere((b) => b.trackNumber == parcel.trackNumber);
+    _bookmarks.insert(0, parcel);
+    await _save();
+  }
+
+  Future<void> remove(String trackNumber) async {
+    await ready;
+    _bookmarks.removeWhere((b) => b.trackNumber == trackNumber);
+    await _save();
   }
 }

@@ -72,6 +72,7 @@ app.*.map.json
 .DS_Store
 *.swp
 *.lock
+!pubspec.lock
 .env
 .flutter-plugins
 .flutter-plugins-dependencies
