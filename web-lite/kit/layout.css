@@ -1,0 +1,98 @@
+/* kit — layout: stacks, spacer, padding, scrolling.
+
+   Flexbox is written in three syntaxes: -webkit-box (iOS 3-6, Android 2-4),
+   -ms-flexbox (IE10) and the standard one. Gaps are margins between children
+   (`> * + *`): old flexbox has no `gap`. IE8-9 have no flexbox: ie.css lays
+   the stacks out without it.
+
+   .kit-vstack     children one under another, 12px apart
+   .kit-hstack     children in a row, centred vertically, 8px apart
+   .kit-gap-N      the gap of the stack it is on: 0 4 8 12 16 24
+   .kit-flow > .kit-flow-inner   a row that wraps, 8px apart both ways
+   .kit-spacer     an empty child of an hstack that takes the free space
+   .kit-grow       a child of an hstack that takes the free space itself
+   .kit-pad        16px padding: the text column of a pane
+   .kit-scroll     scrolls its overflow, with momentum on iOS 5+ */
+
+.kit-vstack > * {
+    display: block;
+}
+
+.kit-vstack > * + * {
+    margin-top: 12px;
+}
+
+.kit-hstack {
+    display: -webkit-box;
+    -webkit-box-orient: horizontal;
+    -webkit-box-align: center;
+    display: -ms-flexbox;
+    -ms-flex-direction: row;
+    -ms-flex-align: center;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.kit-hstack > * {
+    -webkit-box-flex: 0;
+    -ms-flex: 0 0 auto;
+    flex: 0 0 auto;
+}
+
+.kit-hstack > * + * {
+    margin-left: 8px;
+}
+
+.kit-hstack > .kit-spacer,
+.kit-hstack > .kit-grow {
+    -webkit-box-flex: 1;
+    -ms-flex: 1 1 0px;
+    flex: 1 1 0%;
+    width: 0; /* -webkit-box shares only the space left after the content */
+    min-width: 0;
+}
+
+/* gaps: 0 4 8 12 16 24 */
+.kit-vstack.kit-gap-0 > * + * { margin-top: 0; }
+.kit-vstack.kit-gap-4 > * + * { margin-top: 4px; }
+.kit-vstack.kit-gap-8 > * + * { margin-top: 8px; }
+.kit-vstack.kit-gap-12 > * + * { margin-top: 12px; }
+.kit-vstack.kit-gap-16 > * + * { margin-top: 16px; }
+.kit-vstack.kit-gap-24 > * + * { margin-top: 24px; }
+.kit-hstack.kit-gap-0 > * + * { margin-left: 0; }
+.kit-hstack.kit-gap-4 > * + * { margin-left: 4px; }
+.kit-hstack.kit-gap-8 > * + * { margin-left: 8px; }
+.kit-hstack.kit-gap-12 > * + * { margin-left: 12px; }
+.kit-hstack.kit-gap-16 > * + * { margin-left: 16px; }
+.kit-hstack.kit-gap-24 > * + * { margin-left: 24px; }
+
+/* A spacer's own gap would double the space before what follows it. */
+.kit-hstack > .kit-spacer + * {
+    margin-left: 0;
+}
+
+/* A row that wraps: floats, 8px apart both ways (old flexbox cannot wrap).
+   Every child has 8px on its right and bottom; the inner box takes those
+   back with negative margins. It is an inline-block so it holds its floats
+   itself (an overflow: hidden parent would grow to the floats' margins and
+   clip focus rings). */
+.kit-flow-inner {
+    display: inline-block;
+    vertical-align: top;
+    margin: 0 -8px -8px 0;
+}
+
+.kit-flow-inner > * {
+    float: left;
+    margin: 0 8px 8px 0;
+}
+
+.kit-pad {
+    padding: 16px;
+}
+
+.kit-scroll {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}

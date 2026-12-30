@@ -1,0 +1,121 @@
+/* kit — checkbox, radio, switch. A real input, invisible, over a drawn face:
+   the label still toggles it, keys work, the form gets its value.
+
+   <label class="kit-check">
+     <input class="kit-check-native" type="checkbox">     (type="radio" for a radio)
+     <span class="kit-check-face"></span>
+     Текст
+   </label>
+   .kit-check.kit-switch makes the checkbox a switch.
+
+   Row: 20px line; the face sits on its middle (1px down); the text starts
+   8px after the face.
+   Checkbox 18px, radius 4; when checked an accent 12px square inside,
+   3px in: radius 4 - 3 = 1. Radio: the same as circles.
+   Switch: track 36x20 radius 10, knob 16 radius 8, 2px in (10 - 2 = 8). */
+
+.kit-check {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    min-height: 20px;
+    padding-left: 26px; /* 18 face + 8 */
+    line-height: 20px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.kit-check-native {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 20px;
+    margin: 0;
+    opacity: 0;
+    z-index: 2;
+    cursor: pointer;
+}
+
+.kit-check-face {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 18px;
+    height: 18px;
+    background: #474747;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+}
+
+.kit-check-face:after {
+    content: "";
+    display: none;
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    background: #6a8fa0; /* accent */
+    -webkit-border-radius: 1px;
+    border-radius: 1px;
+}
+
+.kit-check-native:checked + .kit-check-face:after {
+    display: block;
+}
+
+/* radio: the same geometry, round */
+.kit-check-native[type="radio"] + .kit-check-face,
+.kit-check-native[type="radio"] + .kit-check-face:after {
+    -webkit-border-radius: 50%;
+    border-radius: 50%;
+}
+
+.kit-check-native[disabled] + .kit-check-face {
+    opacity: 0.4;
+}
+
+/* ── switch ───────────────────────────────────────────────────────────── */
+
+/* the 20px track fills the 20px row */
+.kit-check.kit-switch {
+    padding-left: 44px; /* 36 track + 8 */
+}
+
+.kit-switch .kit-check-native {
+    width: 36px;
+    height: 20px;
+}
+
+.kit-switch .kit-check-face {
+    top: 0;
+    width: 36px;
+    height: 20px;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
+    -webkit-transition: background-color 0.15s;
+    transition: background-color 0.15s;
+}
+
+.kit-switch .kit-check-face:after {
+    display: block;
+    left: 2px;
+    top: 2px;
+    width: 16px;
+    height: 16px;
+    background: #c4c0b8;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+    -webkit-transition: left 0.15s;
+    transition: left 0.15s;
+}
+
+.kit-switch .kit-check-native:checked + .kit-check-face {
+    background: #6a8fa0; /* accent */
+}
+
+.kit-switch .kit-check-native:checked + .kit-check-face:after {
+    left: 18px;
+    background: #ffffff;
+}

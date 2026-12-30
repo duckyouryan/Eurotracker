@@ -1,0 +1,101 @@
+/* kit — choosing files.
+
+   A button:
+   <span class="kit-btn kit-file">
+     <input class="kit-file-native" type="file" multiple>
+     Прикрепить
+   </span>
+   The native input lies over the whole button, invisible: a press anywhere
+   opens the browser's file dialog (old IE opens it only from a press on the
+   input itself, hence the overlay rather than a label).
+
+   A drop zone, where the browser can take dropped files:
+   <div class="kit-dropzone">
+     <input class="kit-file-native" type="file" multiple>
+     <span class="kit-dropzone-text">Выберите файлы<span class="kit-dnd-only"> или перетащите их сюда</span></span>
+   </div>
+   It is a button as well; where files can be dragged in (kit.js puts
+   .kit-dnd on <html>) the .kit-dnd-only text shows and a file held over
+   the zone lights it up. kit.onFiles(element, fn) hands the chosen or
+   dropped files to fn either way.
+
+   Zone: a dashed 1px line, radius 4 like a control; 24px padding around a
+   20px line; text centred.
+
+   The chosen files, with a way to take one back:
+   <span class="kit-btn kit-file" data-kit-files="att">…</span>   (or a dropzone)
+   <div class="kit-list kit-grouped kit-file-list" id="att"></div>
+   With data-kit-files the picker keeps adding: each choice or drop joins
+   the files already there (the same file twice counts once), and kit.js
+   draws them in the list as grouped-list rows — name, size, a × that
+   takes the file out; the list hides while it is empty. kit.files(picker)
+   gives the files to send (with FormData); kit.clearFiles(picker) empties it. */
+
+.kit-file {
+    position: relative;
+    overflow: hidden;
+}
+
+.kit-file-native {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 100px; /* old IE: its own browse button grows to cover the box */
+    opacity: 0;
+    filter: alpha(opacity=0);
+    cursor: pointer;
+    z-index: 2;
+}
+
+.kit-dropzone {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 24px 16px;
+    border: 1px dashed #474747;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    color: #c4c0b8;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    -webkit-transition: -webkit-box-shadow 0.15s, box-shadow 0.15s;
+    transition: box-shadow 0.15s;
+}
+
+.kit-mouse .kit-dropzone:hover {
+    -webkit-box-shadow: inset 0 0 0 1000px rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1000px rgba(255, 255, 255, 0.06);
+}
+
+.kit-dropzone:active {
+    -webkit-box-shadow: inset 0 0 0 1000px rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 1000px rgba(255, 255, 255, 0.03);
+}
+
+.kit-dropzone.kit-dragover {
+    border-style: solid;
+    border-color: #6a8fa0; /* accent */
+    background: #2e373c; /* accent soft */
+}
+
+/* a row of the file list: the size in the muted caption colour, 12px before
+   the × button's room; the name takes what is left and ends in an ellipsis */
+.kit-file-size {
+    float: right;
+    margin-left: 12px;
+    color: #7a7570;
+    font-size: 12px;
+}
+
+.kit-dnd-only {
+    display: none;
+}
+
+.kit-dnd .kit-dnd-only {
+    display: inline;
+}

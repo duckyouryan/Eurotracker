@@ -1,0 +1,124 @@
+/* kit — code block: a listing under a band with its language, a copy button
+   and, for HTML, a switch to a live preview.
+
+   <div class="kit-code">
+     <div class="kit-code-header">
+       <span class="kit-code-lang">html</span>
+       <span class="kit-code-tools">
+         <span class="kit-segmented kit-small">                  (HTML only)
+           <label class="kit-segment"><input class="kit-segment-native" type="radio" value="code" checked><span class="kit-segment-face">Код</span></label>
+           <label class="kit-segment"><input class="kit-segment-native" type="radio" value="preview"><span class="kit-segment-face">Превью</span></label>
+         </span>
+         <button class="kit-btn kit-borderless kit-small kit-code-copy" type="button">Копировать</button>
+       </span>
+     </div>
+     <pre class="kit-code-body"><code>…<span class="kit-hl-keyword">func</span>…</code></pre>
+   </div>
+
+   kit.js: .kit-code-copy copies the listing (kit.copy); the segments show
+   the listing or the preview (kit.code.view); kit.init names each block's
+   radios. Highlighted tokens are spans .kit-hl-<kind> (comment, keyword,
+   string, number, function, type, tag, attr, builtin, inserted, deleted),
+   coloured from the scale's code colours. The preview is a sandboxed
+   frame filled through srcdoc; where the browser has no sandbox or srcdoc
+   (IE, Safari before 6) the HTML never runs and a note under the listing
+   says so.
+
+   Box: #2a2a2a (a step above cards and replies), radius 8. The band is
+   36px (8 + 20 + 8), #333333, a 1px line under it, the language 12px in. The tools are
+   small controls (28) 4px from the band's top, bottom and right edge, 4px
+   apart: concentric at the corner, 4 + 4 = 8.
+   Listing: 12px padding, code 13/20, long lines wrap.
+   Preview: a white frame 200px tall (10 lines of the listing).
+   Note: a 32px strip (8 + 16 + 8), caption type, 12px in. */
+
+.kit-code {
+    position: relative;
+    overflow: hidden;
+    background: #2a2a2a;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+    text-align: left;
+}
+
+.kit-code-header {
+    position: relative;
+    height: 37px; /* 36 + the 1px line */
+    padding: 8px 12px;
+    border-bottom: 1px solid #3a3a3a;
+    background: #333333;
+}
+
+.kit-code-lang {
+    display: block;
+    color: #c4c0b8;
+    font-family: Menlo, Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kit-code-tools {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+}
+
+.kit-code-tools > * {
+    float: left;
+}
+
+.kit-code-tools > * + * {
+    margin-left: 4px;
+}
+
+.kit-code-body {
+    display: block;
+    margin: 0;
+    padding: 12px;
+    color: #f4f0f8;
+    font-family: Menlo, Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: pre-wrap; /* long lines wrap instead of scrolling sideways */
+    word-wrap: break-word;
+}
+
+.kit-code-body code {
+    font: inherit;
+}
+
+/* highlighting: the scale's code colours */
+.kit-hl-comment { color: #7a7570; }
+.kit-hl-keyword { color: #c49ac7; }
+.kit-hl-string,
+.kit-hl-inserted { color: #a8c290; }
+.kit-hl-number,
+.kit-hl-attr { color: #d9a066; }
+.kit-hl-function { color: #82aac9; }
+.kit-hl-type { color: #d4bf7f; }
+.kit-hl-tag,
+.kit-hl-deleted { color: #d78985; }
+.kit-hl-builtin { color: #8fbfb8; }
+
+.kit-code-preview {
+    background: #ffffff;
+}
+
+.kit-code-preview iframe {
+    display: block;
+    width: 100%;
+    height: 200px;
+    border: 0;
+}
+
+.kit-code-preview.kit-code-note {
+    padding: 8px 12px;
+    border-top: 1px solid #333333;
+    background: transparent;
+    color: #7a7570;
+    font-size: 12px;
+    line-height: 16px;
+}

@@ -1,0 +1,169 @@
+/* kit — base: reset, type, colours and the scale every other kit file uses.
+
+   Floor: IE8, iOS 3, Android 2.x. Selectors stay at the IE8 level (classes,
+   descendants, >, +, ~, :first-child, :before/:after); no CSS variables, so
+   every number below is written out where it is used.
+
+   SCALE (change it here first, then everywhere it is quoted)
+   spacing      4 8 12 16 24 32
+   controls     regular 32px tall, small 28px; every control has a 1px border
+                (transparent when invisible)
+   text inset   buttons 16 / 12 (regular / small), fields 12 / 8
+   icons        20px in a regular control (inset 6), 16px in a small one (inset 6)
+   bars         header and footer are 52px: a regular control + 10px on each
+                side; a bar's padding is 10 all round, so a bar's icon button
+                puts its icon on the 16px column
+   text column  pane content, list rows and bar titles start 16px from the edge
+   type         body 15/20, controls 14 (small 13), captions 12/16, titles 17/24,
+                code 13/20 (Menlo, Consolas, "Courier New", monospace)
+
+   CENTRING. A line of text is centred by its line box: line-height equal
+   to the box's content height, or equal padding around a 20px line. No
+   optical lift. Icons and check faces sit on the box's middle.
+
+   RADII
+   control (both sizes), banner,
+   grouped list                         4   (rows of a grouped list: 3 inside its 1px line)
+   card, modal                          6
+   switch knob 16 / track 20            8 / 10   (concentric: gap 2)
+   menu (gap 4), code block (tools 4 in)   8     (concentric: 4 + 4)
+   Concentric (outer = inner + gap) where something sits close inside a
+   rounded box; boxes with roomy padding keep the control's 4.
+
+   FRAMES: controls have none (their 1px border is transparent and only
+   keeps the box sizes); block widgets (grouped list, popover) have a 1px
+   line. A focused text input shows its border in the accent.
+
+   STATES: pressed (:active) everywhere; hover only under .kit-mouse, which
+   kit.js sets while a real mouse moves (iOS keeps :hover on whatever was
+   tapped last). Buttons, select faces, segments, menu items and the drop
+   zone get a white film over whatever fill they have: 6% on hover, 3%
+   pressed (an inset shadow over the whole box: iOS 3+, IE9+). Disabled controls are dimmed and dead: no hover, no
+   press, no clicks.
+
+   COLOURS (dark only)
+   app #1a1a1a  sidebar #141414  card / modal / popover #212121
+   control #2e2e2e (hover #353535, pressed #3c3c3c)  check face #474747
+   line #3a3a3a  divider #333333  bar line #2a2a2a  row line #222222
+   band (list / card / code header) #262626
+   DEPTH. Nine surface steps around the page (0): four darker (below the
+   page: wells, sidebars) and four lighter (above it: cards on cards).
+     -4 #070707  -3 #0b0b0b  -2 #0f0f0f  -1 #141414 (sidebar)
+      0 #1a1a1a (page)
+     +1 #212121 (card, modal, popover)  +2 #262626 (band)
+     +3 #2e2e2e (control)  +4 #353535 (control hover)
+   A card inside a card steps up: depth 2 = fill +2, header +3; depth 3 =
+   fill +3, header +4. A control in a nested card is one step above its
+   surface (depth 2: +4 #353535; depth 3: #3c3c3c, the pressed grey).
+   text #f4f0f8  control text #c4c0b8  secondary #c4c0b8  muted #7a7570
+   accent #6a8fa0 (kit.accent() recolours the rules marked "accent")
+   danger #c24a43
+   code (highlighting, code.css): comment #7a7570  keyword #c49ac7
+   string / inserted #a8c290  number / attribute #d9a066  function #82aac9
+   type #d4bf7f  tag / deleted #d78985  builtin #8fbfb8
+   text on a colour: white while its contrast with the colour is at least 3:1
+   (WCAG, large text / UI), else #1a1a1a — kit.textOn(hex) */
+
+* {
+    -webkit-box-sizing: border-box;
+    -moz-box-sizing: border-box;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html,
+body {
+    background: #1a1a1a;
+    color: #f4f0f8;
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 20px;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    background: none;
+    border: 0;
+    overflow: visible; /* IE: no extra side padding on buttons */
+}
+
+button::-moz-focus-inner {
+    border: 0;
+    padding: 0;
+}
+
+a {
+    color: #6a8fa0; /* accent */
+    text-decoration: none;
+}
+
+svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+:focus {
+    outline: 0;
+}
+
+/* Keyboard focus: a 2px accent ring outside the box. No :focus-visible in old
+   browsers, so kit.js puts .kit-keyboard on <html> after a Tab press and
+   takes it off on the next mouse or touch press. */
+.kit-keyboard .kit-btn:focus,
+.kit-keyboard .kit-segment-native:focus + .kit-segment-face,
+.kit-keyboard .kit-check-native:focus + .kit-check-face,
+.kit-keyboard .kit-select-native:focus + .kit-select-face {
+    outline: 2px solid #6a8fa0; /* accent */
+}
+
+.kit-hidden {
+    display: none !important;
+}
+
+/* ── type ─────────────────────────────────────────────────────────────── */
+
+.kit-title {
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: bold;
+}
+
+.kit-subtitle {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: bold;
+}
+
+.kit-secondary {
+    color: #c4c0b8;
+}
+
+.kit-caption {
+    font-size: 12px;
+    line-height: 16px;
+    color: #7a7570;
+}
+
+.kit-ellipsis {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

@@ -1,0 +1,18 @@
+/* kit — everything. The server inlines these imports, so the browser gets one
+   file. Order matters: base first, the no-flexbox fallbacks last. */
+@import "base.css";
+@import "layout.css";
+@import "scaffold.css";
+@import "button.css";
+@import "field.css";
+@import "check.css";
+@import "segmented.css";
+@import "list.css";
+@import "table.css";
+@import "file.css";
+@import "surface.css";
+@import "code.css";
+@import "popover.css";
+@import "modal.css";
+@import "toast.css";
+@import "noflex.css";

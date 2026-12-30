@@ -1,0 +1,87 @@
+/* kit — layout without flexbox (IE8, IE9). kit.js puts .kit-noflex on
+   <html> where no flexbox syntax exists and does the measuring CSS cannot:
+   the content's bottom edge above a footer of any height, and the width
+   of a .kit-grow child.
+
+   hstack: floats. Children after a .kit-spacer are moved by kit.js into a
+   .kit-hstack-end wrapper floated right, so their order stays as written. */
+
+.kit-noflex .kit-hstack {
+    display: block;
+    zoom: 1;
+}
+
+.kit-noflex .kit-hstack:after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+.kit-noflex .kit-hstack > *,
+.kit-noflex .kit-hstack-end > * {
+    float: left;
+}
+
+.kit-noflex .kit-hstack > .kit-spacer {
+    display: none;
+}
+
+.kit-noflex .kit-hstack > .kit-hstack-end {
+    float: right;
+}
+
+.kit-noflex .kit-hstack-end > * + * {
+    margin-left: 8px;
+}
+
+.kit-noflex .kit-hstack > .kit-grow {
+    width: auto; /* kit.js sets the pixels */
+}
+
+/* panes: header on top, footer at the bottom, content between them */
+.kit-noflex .kit-pane {
+    display: block;
+}
+
+.kit-noflex .kit-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+}
+
+.kit-noflex .kit-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+.kit-noflex .kit-content {
+    position: absolute;
+    top: 53px;
+    bottom: 0; /* kit.js: the footer's height */
+    left: 0;
+    right: 0;
+    height: auto;
+}
+
+.kit-noflex .kit-pane > .kit-content:first-child {
+    top: 0;
+}
+
+.kit-noflex .kit-header-start,
+.kit-noflex .kit-header-end {
+    display: block;
+}
+
+.kit-noflex .kit-header-start > *,
+.kit-noflex .kit-header-end > * {
+    float: left;
+}
+
+.kit-noflex .kit-modal-actions {
+    display: block;
+    text-align: right;
+    font-size: 0; /* no whitespace between the inline buttons */
+}

@@ -1,0 +1,240 @@
+/* kit — surfaces: card (optionally collapsible), banner.
+
+   <div class="kit-card">
+     <div class="kit-card-header">Заголовок</div>     (optional)
+     <div class="kit-card-body">…</div>
+   </div>
+
+   .kit-card     a raised box, radius 6. The header is a
+                 band of its own: 36px (8 + 20 + 8), the list header's type
+                 2px larger (14px bold),
+                 its own fill and a 1px line under it; text 12px in, like the
+                 body's 12px padding.
+   .kit-banner   a note on a tinted strip, one line as tall as a 36px row:
+                 8 + 20 + 8, text 12px in; radius 4.
+                 .kit-tint-accent / .kit-tint-danger colour it. */
+
+.kit-card {
+    display: block;
+    background: #212121;
+    -webkit-border-radius: 6px;
+    border-radius: 6px;
+}
+
+.kit-card-header {
+    padding: 8px 12px;
+    border-bottom: 1px solid #333333;
+    background: #262626;
+    color: #c4c0b8;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: bold;
+    -webkit-border-radius: 6px 6px 0 0;
+    border-radius: 6px 6px 0 0;
+}
+
+.kit-card-body {
+    padding: 12px;
+}
+
+/* ── header extras ────────────────────────────────────────────────────────
+
+   <div class="kit-card-header kit-tall">
+     <span class="kit-card-trailing"><button class="kit-btn kit-small kit-borderless">Новый</button></span>
+     Заголовок
+     <span class="kit-card-subheader"><button class="kit-btn kit-small kit-borderless">Действие</button></span>
+   </div>
+
+   .kit-tall            the header holds small controls: 44px = 8 + a 28px
+                        line + 8, so the title, the arrow and the controls
+                        share one middle and a control keeps 8px of the band
+                        above and below.
+   .kit-card-trailing   a widget at the end of the title line (a small
+                        control).
+   .kit-card-subheader  text (13px, muted) or a widget: right of the title
+                        while the screen is wide, under it on a narrow one
+                        (under 768px, as the sidebar), where the header grows
+                        by one more 28px line. Without media queries (IE8) it
+                        stays on the right.
+   Both are floated right, so in the markup: the trailing first, then the
+   title, the subheader last. In a collapsible card they stand left of the
+   arrow (the header's right padding is 40 there). Text on a small borderless
+   button stands 12px inside its box: the subheader's text gets the same
+   12px, so a text and a button end on one line, and the rightmost box of a
+   plain header moves 12px out, which puts its text on the body's 12px
+   column. On a narrow screen the button moves 12px left, onto the title's
+   column. Controls in a header keep their own type (normal weight). */
+
+.kit-card-header.kit-tall {
+    line-height: 28px;
+}
+
+.kit-card-trailing,
+.kit-card-subheader {
+    float: right;
+    font-weight: normal;
+}
+
+.kit-card-trailing {
+    margin-right: -4px;
+}
+
+.kit-card-trailing .kit-btn,
+.kit-card-subheader .kit-btn {
+    vertical-align: top;
+}
+
+.kit-collapsible > .kit-card-header .kit-card-trailing {
+    margin-right: 0;
+}
+
+.kit-card-subheader {
+    padding: 0 12px;
+    font-size: 13px;
+    color: #7a7570;
+}
+
+.kit-card-subheader .kit-btn {
+    margin: 0 -12px;
+}
+
+@media (max-width: 767px) {
+    .kit-card-subheader {
+        float: none;
+        display: block;
+        padding: 0;
+    }
+
+    .kit-card-subheader .kit-btn {
+        margin: 0 0 0 -12px;
+    }
+}
+
+/* ── nested cards ─────────────────────────────────────────────────────────
+
+   A card inside a card is one step lighter (see DEPTH in base.css), so it
+   reads as lying on top of the card around it. Depth 2: fill #262626, header
+   #2e2e2e; depth 3: fill #2e2e2e, header #353535; the line under the header
+   stays #3a3a3a. Controls, fields and banners inside are lighter than the
+   surface they stand on (plain buttons only: borderless, prominent and
+   tinted ones keep their own fills). Deeper cards keep depth 3. */
+
+.kit-card .kit-card {
+    background: #262626;
+}
+
+.kit-card .kit-card > .kit-card-header {
+    border-bottom-color: #3a3a3a;
+    background: #2e2e2e;
+}
+
+.kit-card .kit-card .kit-field-input,
+.kit-card .kit-card .kit-select-face,
+.kit-card .kit-card .kit-segmented,
+.kit-card .kit-card .kit-banner {
+    background: #353535;
+}
+
+.kit-card .kit-card .kit-btn:not(.kit-prominent):not(.kit-borderless):not(.kit-tint-danger) {
+    background: #353535;
+}
+
+.kit-card .kit-card .kit-card,
+.kit-card .kit-card .kit-card .kit-card {
+    background: #2e2e2e;
+}
+
+.kit-card .kit-card .kit-card > .kit-card-header,
+.kit-card .kit-card .kit-card .kit-card > .kit-card-header {
+    background: #353535;
+}
+
+.kit-card .kit-card .kit-card .kit-field-input,
+.kit-card .kit-card .kit-card .kit-select-face,
+.kit-card .kit-card .kit-card .kit-segmented,
+.kit-card .kit-card .kit-card .kit-banner {
+    background: #3c3c3c;
+}
+
+.kit-card .kit-card .kit-card .kit-btn:not(.kit-prominent):not(.kit-borderless):not(.kit-tint-danger) {
+    background: #3c3c3c;
+}
+
+/* ── collapsible card ─────────────────────────────────────────────────────
+
+   <div class="kit-card kit-collapsible">          (+ kit-collapsed: starts closed)
+     <div class="kit-card-header">Заголовок</div>
+     <div class="kit-card-body">…</div>
+   </div>
+
+   kit.js: a press on the header (outside links and controls in it), or
+   Enter / Space on it, opens and closes the card. The arrow is a CSS
+   triangle (no transforms: IE8 too) in a 16px square 12px from the right
+   edge: down when open, right when closed. Closed, the header is the whole
+   card: no line under it, all four corners rounded. */
+
+.kit-collapsible > .kit-card-header {
+    position: relative;
+    padding-right: 40px; /* 12 + 16 + 12 */
+    cursor: pointer;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.kit-collapsible > .kit-card-header:after {
+    content: "";
+    position: absolute;
+    top: 18px; /* the middle of the 36px header (the first line of a taller one) */
+    right: 16px; /* an 8px triangle in the middle of the 16px square */
+    width: 0;
+    height: 0;
+    margin-top: -2px;
+    border-top: 5px solid #7a7570;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+}
+
+.kit-collapsible > .kit-card-header.kit-tall:after {
+    top: 22px; /* the middle of the 44px header (the first line of a taller one) */
+}
+
+.kit-collapsible.kit-collapsed > .kit-card-header {
+    border-bottom: 0;
+    -webkit-border-radius: 6px;
+    border-radius: 6px;
+}
+
+.kit-collapsible.kit-collapsed > .kit-card-header:after {
+    right: 17px; /* a 5px triangle in the middle of the 16px square */
+    margin-top: -4px;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 5px solid #7a7570;
+    border-right: 0;
+}
+
+.kit-collapsible.kit-collapsed > .kit-card-body {
+    display: none;
+}
+
+.kit-banner {
+    display: block;
+    padding: 8px 12px;
+    background: #2e2e2e;
+    color: #c4c0b8;
+    font-size: 13px;
+    line-height: 20px;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+}
+
+.kit-banner.kit-tint-accent {
+    background: #2e373c; /* accent */
+    color: #9eb6c1; /* accent */
+}
+
+.kit-banner.kit-tint-danger {
+    background: #442624;
+    color: #d78985;
+}

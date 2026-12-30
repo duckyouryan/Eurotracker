@@ -1,0 +1,77 @@
+/* kit — toast: a short message at the bottom of a pane, with up to any number
+   of actions. kit.js builds it, one at a time (a new one replaces the old):
+
+   kit.toast.show('Text');
+   kit.toast.show({
+     text: 'Text',
+     tint: 'accent',          or any CSS colour; none: neutral
+     actions: [{ run: fn, icon: '<svg…>', label: 'Text' }],
+     time: 3000,              ms; 0 stays. Default: 3000, or 0 with actions
+     host: element            default: .kit-main, .kit-app, body
+   });
+   kit.toast.close();
+
+   An action has icon, label or both. With both the label is shown while the
+   whole message fits on one line, else the icon (the label stays as its
+   title). Then the message is cut with "…". Actions too wide to leave the
+   message 96px go on their own lines under it. A press closes the toast,
+   then calls run.
+
+   36px = 4 + 28 + 4, 12px from the edges, 480px at most, above a
+   .kit-footer. No flexbox: the actions float, the text takes what is left. */
+
+.kit-banner.kit-toast {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 4px;
+    z-index: 60;
+}
+
+.kit-banner.kit-toast:after {
+    content: "";
+    display: block;
+    clear: both;
+}
+
+.kit-toast-actions {
+    float: right;
+    white-space: nowrap;
+}
+
+.kit-toast-actions > .kit-btn {
+    display: inline-block;
+    vertical-align: top;
+    margin-left: 4px;
+}
+
+.kit-toast .kit-btn.kit-borderless {
+    color: inherit;
+    font-weight: bold;
+}
+
+.kit-toast-text {
+    overflow: hidden;
+    white-space: nowrap;
+    -o-text-overflow: ellipsis;
+    text-overflow: ellipsis;
+    padding: 4px 8px;
+    line-height: 20px;
+}
+
+.kit-toast-stacked > .kit-toast-actions {
+    float: none;
+    display: block;
+    white-space: normal;
+    text-align: right;
+}
+
+.kit-toast-stacked > .kit-toast-actions > .kit-btn {
+    max-width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

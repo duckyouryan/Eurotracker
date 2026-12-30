@@ -1,0 +1,160 @@
+/* kit — buttons. On <button> or <a>.
+
+   .kit-btn                 grey fill, soft text (SwiftUI .bordered)
+   .kit-btn.kit-prominent   accent fill, text in kit.textOn(accent) (.borderedProminent)
+   .kit-btn.kit-borderless  no fill until hovered or pressed (.borderless)
+   .kit-small               28px instead of 32px
+   .kit-icon                square, for an icon alone (<svg> 20px; 16px when small)
+   .kit-block               full width
+   .kit-tint-danger         danger instead of accent / grey; any colour: kit.tint()
+   [disabled] / .kit-disabled   dimmed and dead: no hover, no press, no clicks
+
+   Box: 32 = 1 + 30 line + 1. The 1px border is always transparent (no
+   frames on controls) but keeps the box the same as a field's. Text 16px
+   from the outer edge. Icon 20px, 6px from the top (1 + 5). An icon before
+   text: <svg/><span>Текст</span>, 8px between them; the icon stands 4px
+   further out than the text would, since an icon's own box has empty margins.
+   Small: 28 = 1 + 26 + 1; text 12px in; icon 16px at 6 (1 + 5).
+
+   Interaction works on whatever the fill is — grey, accent, a tint or none:
+   a white film over the fill, 6% on hover, 3% while pressed. The
+   film is an inset shadow over the whole box, which lies above
+   the background and below the text (iOS 3+, IE9+). Hover only under
+   .kit-mouse (kit.js: a real mouse is moving), since iOS keeps :hover on
+   whatever was tapped last. Hover and press skip disabled buttons with
+   :not() (IE9+; IE8 drops these rules: no feedback there). */
+
+.kit-btn {
+    display: inline-block;
+    vertical-align: middle;
+    height: 32px;
+    line-height: 30px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    background: #2e2e2e;
+    color: #c4c0b8;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-transition: -webkit-box-shadow 0.15s, box-shadow 0.15s;
+    transition: box-shadow 0.15s;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+.kit-mouse .kit-btn:not([disabled]):not(.kit-disabled):hover {
+    -webkit-box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.06);
+}
+
+/* the .kit-mouse copy weighs as much as the hover rule and comes after it,
+   so a press under the mouse shows the press, not the hover */
+.kit-btn:not([disabled]):not(.kit-disabled):active,
+.kit-mouse .kit-btn:not([disabled]):not(.kit-disabled):active {
+    -webkit-box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+}
+
+/* An icon before text stands out of the line, absolutely: old WebKit
+   (iOS 6) leaves an inline <svg> out of a button's shrink-to-fit width, and
+   the text then wraps under it. The text keeps its room with a margin:
+   icon at 15 - 4 = 11 from the padding edge, text 20 - 4 + 8 = 24 after
+   where it would start. */
+.kit-btn {
+    position: relative;
+}
+
+.kit-btn svg {
+    position: absolute;
+    top: 5px;
+    left: 11px;
+    width: 20px;
+    height: 20px;
+}
+
+.kit-btn svg + span {
+    margin-left: 24px;
+}
+
+/* an icon alone: in the middle of the square, placed, not left to text-align
+   (32: 20px icon 6px from each edge, 5 inside the 1px border) */
+.kit-btn.kit-icon {
+    width: 32px;
+    padding: 0;
+}
+
+.kit-btn.kit-icon svg {
+    left: 50%;
+    margin-left: -10px;
+}
+
+.kit-btn.kit-block {
+    display: block;
+    width: 100%;
+}
+
+.kit-btn.kit-small {
+    height: 28px;
+    line-height: 26px;
+    padding: 0 11px;
+    font-size: 13px;
+}
+
+/* small: icon at 11 - 3 = 8, text 16 - 3 + 8 = 21 after its start */
+.kit-btn.kit-small svg {
+    left: 8px;
+    width: 16px;
+    height: 16px;
+}
+
+.kit-btn.kit-small svg + span {
+    margin-left: 21px;
+}
+
+.kit-btn.kit-small.kit-icon {
+    width: 28px;
+    padding: 0;
+}
+
+.kit-btn.kit-small.kit-icon svg {
+    left: 50%;
+    margin-left: -8px;
+}
+
+.kit-btn.kit-prominent {
+    background: #6a8fa0; /* accent */
+    color: #ffffff; /* accent text */
+}
+
+.kit-btn.kit-borderless {
+    background: transparent;
+}
+
+.kit-btn[disabled],
+.kit-btn.kit-disabled {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* ── danger tint (kit.tint() writes the same rules for any colour) ─────── */
+
+.kit-btn.kit-tint-danger {
+    background: #442624;
+    color: #d78985;
+}
+
+.kit-btn.kit-prominent.kit-tint-danger {
+    background: #c24a43;
+    color: #ffffff;
+}
+
+.kit-btn.kit-borderless.kit-tint-danger {
+    background: transparent;
+    color: #d78985;
+}

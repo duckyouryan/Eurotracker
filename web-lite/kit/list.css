@@ -1,0 +1,156 @@
+/* kit — list of rows. What goes in a row is up to the page.
+
+   <div class="kit-list">                       (add .kit-grouped for a boxed list)
+     <div class="kit-list-header">Заголовок</div>   (optional, grouped lists)
+     <a class="kit-list-item">
+       <svg class="kit-list-icon">…</svg>              (optional, 16px)
+       <span class="kit-ellipsis">Текст</span>
+       <span class="kit-list-trailing">…</span>       (optional: a small button)
+     </a>
+   </div>
+
+   Plain (as in the sidebar): rows edge to edge, 44px: 12 + 20 line + 12;
+   text on the 16px column; a 1px line
+   between rows, drawn over the top of the lower row's padding, so every row
+   has the same box. Icon: 16px on the 16px column, centred on the row,
+   text 12px after it (at 44). Trailing: a 28px small control 8px from the
+   right, centred: (44 - 28) / 2 = 8.
+
+   Rows have no "selected" state: a list that picks rows draws checkboxes in
+   them. A row lights up under the mouse (.kit-mouse, see button.css) and
+   while pressed.
+
+   Grouped (.kit-grouped): the same rows in a 1px box with the control's
+   radius 4; the header row (36px: 8 + 20 + 8) and the last
+   row round their outer corners, 4 - 1 = 3 inside the line, so a pressed
+   row fills the corner exactly; lines between all rows. Text stays 16px
+   from the outer edge (1 + 15). */
+
+.kit-list {
+    display: block;
+}
+
+.kit-list-item {
+    display: block;
+    position: relative;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #f4f0f8;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-transition: background-color 0.1s;
+    transition: background-color 0.1s;
+}
+
+.kit-list-item + .kit-list-item:before,
+.kit-list-header + .kit-list-item:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #222222;
+}
+
+.kit-mouse a.kit-list-item:hover,
+.kit-mouse button.kit-list-item:hover {
+    background: #1e1e1e;
+}
+
+a.kit-list-item:active,
+button.kit-list-item:active {
+    background: #242424;
+}
+
+.kit-list-item > .kit-ellipsis {
+    display: block;
+}
+
+/* 2px into the 20px line: the 16px icon's middle on the row's middle */
+.kit-list-icon {
+    float: left;
+    width: 16px;
+    height: 16px;
+    margin: 2px 12px 0 0;
+    color: #7a7570;
+}
+
+/* room for the trailing control: 8 + 28 + 8 */
+.kit-list-item.kit-has-trailing {
+    padding-right: 44px;
+}
+
+.kit-list-trailing {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    margin-top: -14px;
+}
+
+/* ── grouped ──────────────────────────────────────────────────────────── */
+
+.kit-list.kit-grouped {
+    border: 1px solid #3a3a3a;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+}
+
+.kit-list-header {
+    position: relative;
+    padding: 8px 15px;
+    background: #262626;
+    color: #c4c0b8;
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: bold;
+}
+
+.kit-grouped .kit-list-item {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+/* the trailing control 8px from the row's end inside the line, as from its
+   top and bottom: 8 + 28 + 8 */
+.kit-grouped .kit-list-item.kit-has-trailing {
+    padding-right: 44px;
+}
+
+.kit-grouped .kit-list-trailing {
+    right: 8px;
+}
+
+.kit-grouped .kit-list-item + .kit-list-item:before,
+.kit-grouped .kit-list-header + .kit-list-item:before {
+    background: #3a3a3a;
+}
+
+.kit-grouped > :first-child {
+    -webkit-border-radius: 3px 3px 0 0;
+    border-radius: 3px 3px 0 0;
+}
+
+.kit-grouped > :last-child {
+    -webkit-border-radius: 0 0 3px 3px;
+    border-radius: 0 0 3px 3px;
+}
+
+.kit-grouped > :first-child:last-child {
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
+}
+
+.kit-mouse .kit-grouped a.kit-list-item:hover,
+.kit-mouse .kit-grouped button.kit-list-item:hover {
+    background: #262626;
+}
+
+.kit-grouped a.kit-list-item:active,
+.kit-grouped button.kit-list-item:active {
+    background: #2a2a2a;
+}

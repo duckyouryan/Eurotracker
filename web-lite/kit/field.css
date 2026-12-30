@@ -1,0 +1,249 @@
+/* kit — text fields, select, and the label/note around a control.
+
+   <label class="kit-field">
+     <span class="kit-field-label">Подпись</span>
+     <input class="kit-field-input" type="text">        (or <textarea>, or a .kit-select)
+     <span class="kit-field-note">Пояснение</span>      (.kit-error: an error)
+   </label>
+
+   No frames: the 1px border is transparent and turns accent only while an
+   input has focus (you are typing into it).
+   Input: 32 = 1 border + 5 + 20 line + 5 + 1; text 12px from the edge.
+   Small (.kit-small): 28 = 1 + 3 + 20 + 3 + 1; text 8px from the edge.
+   A <textarea> has the same padding: one row is exactly as tall as an input.
+
+   Select: a box drawn by the kit with a transparent native <select> on top,
+   so the browser's own picker opens (the wheel on iOS) and keys work:
+   <span class="kit-select">
+     <select class="kit-select-native">…</select>
+     <span class="kit-select-face"><span class="kit-select-label"></span></span>
+   </span>
+   kit.js keeps the label in step with the chosen option. The arrow sits in the
+   middle of a 32px square at the right end. */
+
+.kit-field {
+    display: block;
+}
+
+.kit-field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 16px;
+    color: #c4c0b8;
+}
+
+.kit-field-note {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: #7a7570;
+}
+
+.kit-field-note.kit-error {
+    color: #d78985; /* danger text */
+}
+
+.kit-field-input {
+    display: block;
+    width: 100%;
+    height: 32px;
+    padding: 5px 11px;
+    border: 1px solid transparent;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    background: #2e2e2e;
+    color: #f4f0f8;
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+textarea.kit-field-input {
+    height: auto;
+    min-height: 32px;
+    resize: vertical;
+    overflow: auto;
+}
+
+/* <textarea class="kit-field-input kit-autosize" rows="1" data-kit-max-rows="8">:
+   kit.js grows it with the text, one 20px line at a time, up to max rows
+   (8 by default), then it scrolls. */
+textarea.kit-field-input.kit-autosize {
+    resize: none;
+    overflow: hidden;
+}
+
+.kit-field-input:focus {
+    border-color: #6a8fa0; /* accent */
+}
+
+/* One rule per prefix: a browser drops a whole rule with a selector it does not know. */
+.kit-field-input::-webkit-input-placeholder {
+    color: #7a7570;
+}
+
+.kit-field-input:-ms-input-placeholder {
+    color: #7a7570;
+}
+
+.kit-field-input::placeholder {
+    color: #7a7570;
+}
+
+.kit-field-input.kit-small {
+    height: 28px;
+    padding: 3px 7px;
+    font-size: 13px;
+}
+
+textarea.kit-field-input.kit-small {
+    height: auto;
+    min-height: 28px;
+}
+
+.kit-field-input[disabled] {
+    opacity: 0.4;
+}
+
+/* ── select ───────────────────────────────────────────────────────────── */
+
+.kit-select {
+    position: relative;
+    display: inline-block;
+    vertical-align: middle;
+    height: 32px;
+    min-width: 120px;
+    max-width: 100%;
+}
+
+.kit-select.kit-block {
+    display: block;
+    width: 100%;
+}
+
+.kit-select-native {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px; /* iOS would zoom into a smaller font */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+/* 32 = 1 + 30 line + 1; text 12px from the left; the right 32px is the arrow's square */
+.kit-select-face {
+    display: block;
+    position: relative;
+    height: 32px;
+    line-height: 30px;
+    padding: 0 31px 0 11px;
+    border: 1px solid transparent;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    background: #2e2e2e;
+    color: #f4f0f8;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* an 8x5 triangle in the middle of the 32px square: 12px from the outer edge;
+   its centroid (a third down) on the box's middle */
+.kit-select-face:after {
+    content: "";
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    margin-top: -2px;
+    width: 0;
+    height: 0;
+    border-top: 5px solid #7a7570;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+}
+
+/* A select opens a picker and is done: no accent line left behind after a
+   click (the keyboard ring in base.css shows focus when it matters).
+   Hover and press: the buttons' white film, 6% and 3%. */
+.kit-mouse .kit-select:hover .kit-select-native:not([disabled]) + .kit-select-face {
+    -webkit-box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.06);
+}
+
+.kit-select-native:not([disabled]):active + .kit-select-face,
+.kit-mouse .kit-select:hover .kit-select-native:not([disabled]):active + .kit-select-face {
+    -webkit-box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+}
+
+.kit-select-native[disabled] {
+    cursor: default;
+}
+
+.kit-select-native[disabled] + .kit-select-face {
+    opacity: 0.4;
+}
+
+/* small: 28 = 1 + 26 + 1; text 8px from the left; the arrow in a 28px square (10px from the edge) */
+.kit-select.kit-small {
+    height: 28px;
+}
+
+.kit-select.kit-small .kit-select-face {
+    height: 28px;
+    line-height: 26px;
+    padding: 0 27px 0 7px;
+    font-size: 13px;
+}
+
+.kit-select.kit-small .kit-select-face:after {
+    right: 9px;
+}
+
+/* ── buttons inside a field ───────────────────────────────────────────────
+
+   <div class="kit-field-group kit-actions-2">     (kit-actions-1, -2: how many)
+     <input class="kit-field-input">
+     <span class="kit-field-actions">
+       <button class="kit-btn kit-small kit-borderless kit-icon">…</button>
+     </span>
+   </div>
+
+   28px buttons 2px inside the 32px input; its text stops before them. */
+
+.kit-field-group {
+    position: relative;
+}
+
+.kit-field-group.kit-actions-1 > .kit-field-input {
+    padding-right: 33px;
+}
+
+.kit-field-group.kit-actions-2 > .kit-field-input {
+    padding-right: 63px;
+}
+
+.kit-field-actions {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    height: 28px;
+    white-space: nowrap;
+}
+
+.kit-field-actions > .kit-btn {
+    display: inline-block;
+    vertical-align: top;
+    margin-left: 2px;
+}

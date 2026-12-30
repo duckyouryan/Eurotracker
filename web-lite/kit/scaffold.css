@@ -1,0 +1,201 @@
+/* kit — scaffold: the app frame, for a page that fills the window
+   (<html class="kit-app-root">; a page that scrolls as a document skips it).
+
+   <div class="kit-app">
+     <div class="kit-sidebar kit-pane">  header / content / footer  </div>
+     <div class="kit-backdrop" data-kit-toggle="sidebar"></div>
+     <div class="kit-main kit-pane">     header / content / footer  </div>
+   </div>
+
+   A pane is a column: .kit-header (52px + 1px line), .kit-content (takes the
+   rest and scrolls), .kit-footer (as tall as its content, 10px padding;
+   .kit-flush: no padding, for list rows).
+   Header: .kit-header-start (left) and .kit-header-end (right) hold 32px
+   controls 10px from every edge (an icon button's icon lands on the 16px
+   column); .kit-header-title is centred over the whole bar;
+   .kit-header-text is plain text in start/end, aligned to the 16px column.
+
+   Sidebar: 260px. From 768px it stands beside the main pane
+   (.kit-sidebar-collapsed on .kit-app hides it); below 768px it slides over
+   the main pane with a backdrop (.kit-sidebar-open shows it). kit.js toggles
+   both from any [data-kit-toggle="sidebar"]. */
+
+/* Only a page built as an app (<html class="kit-app-root">) pins the window;
+   a page that scrolls as a document leaves html and body alone. */
+.kit-app-root,
+.kit-app-root body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.kit-app {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+}
+
+.kit-pane {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    display: -ms-flexbox;
+    -ms-flex-direction: column;
+    display: flex;
+    flex-direction: column;
+}
+
+.kit-sidebar {
+    left: 0;
+    width: 260px;
+    background: #141414;
+    z-index: 20;
+    -webkit-transition: left 0.2s ease;
+    transition: left 0.2s ease;
+}
+
+.kit-main {
+    left: 260px;
+    right: 0;
+    background: #1a1a1a;
+    -webkit-transition: left 0.2s ease;
+    transition: left 0.2s ease;
+}
+
+.kit-sidebar-collapsed .kit-sidebar {
+    left: -260px;
+}
+
+.kit-sidebar-collapsed .kit-main {
+    left: 0;
+}
+
+.kit-backdrop {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 10;
+}
+
+@media (max-width: 767px) {
+    .kit-sidebar,
+    .kit-sidebar-collapsed .kit-sidebar {
+        left: -260px;
+    }
+
+    .kit-main,
+    .kit-sidebar-collapsed .kit-main {
+        left: 0;
+    }
+
+    .kit-sidebar-open .kit-sidebar {
+        left: 0;
+    }
+
+    .kit-sidebar-open .kit-backdrop {
+        display: block;
+    }
+}
+
+/* ── bars ─────────────────────────────────────────────────────────────── */
+
+.kit-header,
+.kit-footer {
+    position: relative;
+    -webkit-box-flex: 0;
+    -ms-flex: 0 0 auto;
+    flex: 0 0 auto;
+    padding: 10px;
+}
+
+/* 10 + 32 + 10 = 52, and the 1px line below */
+.kit-header {
+    height: 53px;
+    border-bottom: 1px solid #2a2a2a;
+}
+
+.kit-footer {
+    min-height: 53px;
+    border-top: 1px solid #2a2a2a;
+}
+
+/* a footer holding list rows edge to edge (rows keep the 16px column) */
+.kit-footer.kit-flush {
+    min-height: 0;
+    padding: 0;
+}
+
+.kit-header-start,
+.kit-header-end {
+    position: relative;
+    z-index: 1; /* above the centred title */
+    height: 32px;
+    display: -webkit-box;
+    -webkit-box-orient: horizontal;
+    -webkit-box-align: center;
+    display: -ms-flexbox;
+    -ms-flex-direction: row;
+    -ms-flex-align: center;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.kit-header-start {
+    float: left;
+}
+
+.kit-header-end {
+    float: right;
+}
+
+.kit-header-start > * + *,
+.kit-header-end > * + * {
+    margin-left: 4px;
+}
+
+/* 10px of bar padding + 6px here: text on the 16px column, a 32px line */
+.kit-header-text {
+    display: block;
+    height: 32px;
+    padding: 0 6px;
+    line-height: 32px;
+    white-space: nowrap;
+}
+
+/* Over the whole bar, so it is centred on the pane whatever stands at the
+   sides; 96px clear of either edge: two icon buttons and their gaps.
+   A 52px line. */
+.kit-header-title {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 52px;
+    padding: 0 96px;
+    line-height: 52px;
+    text-align: center;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kit-content {
+    position: relative;
+    -webkit-box-flex: 1;
+    -ms-flex: 1 1 0px;
+    flex: 1 1 0%;
+    height: 0; /* -webkit-box: grow from nothing, so the content cannot push the bars out */
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}

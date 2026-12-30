@@ -1,0 +1,85 @@
+/* kit — popover (a floating box next to an anchor) and the menu inside it.
+
+   <button class="kit-btn" data-kit-popover="menu1">…</button>
+   <div class="kit-popover" id="menu1">
+     <button class="kit-menu-item">Пункт</button>
+     <div class="kit-menu-separator"></div>
+     <button class="kit-menu-item kit-tint-danger">Удалить</button>
+   </div>
+
+   kit.js opens it under the anchor (above when there is no room below),
+   lined up with the anchor's left edge (its right edge if that fits better),
+   and closes it on an outside press, Escape or a press on a menu item.
+
+   Box: 1px line + 3px = 4px around the items; radius 4 + 4 = 8.
+   Items 36px (8 + 20 + 8), text 12px in, radius 4; an icon 16px, centred
+   on the item (2px into the line). */
+
+.kit-popover {
+    display: none;
+    position: absolute;
+    z-index: 50;
+    min-width: 180px;
+    max-width: 320px;
+    padding: 3px;
+    border: 1px solid #333333;
+    background: #212121;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+}
+
+.kit-popover.kit-open {
+    display: block;
+}
+
+.kit-menu-item {
+    display: block;
+    width: 100%;
+    height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    background: transparent;
+    color: #f4f0f8;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+/* hover and press: the buttons' white film, 6% and 3% */
+.kit-mouse .kit-menu-item:hover {
+    -webkit-box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.06);
+}
+
+.kit-menu-item:active,
+.kit-mouse .kit-menu-item:active {
+    -webkit-box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.03);
+}
+
+.kit-menu-item svg {
+    float: left;
+    width: 16px;
+    height: 16px;
+    margin: 2px 12px 0 0;
+    color: #7a7570;
+}
+
+.kit-menu-item.kit-tint-danger,
+.kit-menu-item.kit-tint-danger svg {
+    color: #d78985;
+}
+
+/* 4px above and below: the same gap as around the items */
+.kit-menu-separator {
+    height: 1px;
+    margin: 4px 0;
+    background: #333333;
+}

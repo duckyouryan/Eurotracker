@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html class="kit-app-root" lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Трекер Европочты</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/Icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="app.css">
+<script src="kit/kit.js"></script>
+</head>
+<body>
+<div class="kit-app kit-sidebar-collapsed">
+<div class="kit-main kit-pane app-off" id="s-home">
+<div class="kit-header">
+<div class="kit-header-start"><a class="kit-btn kit-borderless kit-icon" href="#about" title="О приложении" data-icon="info"></a></div>
+<div class="kit-header-end">
+<button type="button" class="kit-btn kit-borderless kit-icon" id="refresh-all" title="Обновить" data-icon="refresh"></button>
+<a class="kit-btn kit-borderless kit-icon" id="add" href="#add" title="Добавить отправление" data-icon="plus"></a>
+</div>
+<div class="kit-header-title"><span class="narrow">Трекер Европочты</span><span class="wide">Посылки</span></div>
+</div>
+<div class="kit-content"><div id="list"></div></div>
+</div>
+<div class="kit-main kit-pane kit-hidden" id="s-add">
+<div class="kit-header">
+<div class="kit-header-start"><button type="button" class="kit-btn kit-borderless kit-icon app-back" title="Назад" data-icon="back"></button></div>
+<div class="kit-header-title">Новое отправление</div>
+</div>
+<div class="kit-content">
+<form class="find" id="form">
+<div class="kit-field-group kit-actions-0" id="field">
+<input class="kit-field-input" id="number" type="text" placeholder="Трек-номер" autocomplete="off" autocorrect="off">
+<span class="kit-field-actions">
+<button type="button" class="kit-btn kit-small kit-borderless kit-icon kit-hidden" id="star" title="Добавить/удалить из закладок"></button>
+<button type="button" class="kit-btn kit-small kit-borderless kit-icon kit-hidden" id="clear" title="Сбросить" data-icon="close"></button>
+</span>
+</div>
+<button type="button" class="kit-btn kit-prominent kit-icon" id="go" title="Найти"></button>
+</form>
+<div class="results" id="add-result"></div>
+</div>
+</div>
+<div class="kit-main kit-pane kit-hidden" id="s-item">
+<div class="kit-header">
+<div class="kit-header-start"><button type="button" class="kit-btn kit-borderless kit-icon app-back" title="Назад" data-icon="back"></button></div>
+<div class="kit-header-end">
+<button type="button" class="kit-btn kit-borderless kit-icon" data-kit-popover="menu" title="Меню" data-icon="more"></button>
+</div>
+<div class="kit-header-title"><span id="item-title"></span><button type="button" class="kit-btn kit-borderless kit-icon" id="copy" title="Копировать" data-icon="copy"></button></div>
+</div>
+<div class="kit-content"><div id="item-result"></div></div>
+</div>
+<div class="kit-main kit-pane kit-hidden" id="s-about">
+<div class="kit-header">
+<div class="kit-header-start"><button type="button" class="kit-btn kit-borderless kit-icon app-back" title="Назад" data-icon="back"></button></div>
+<div class="kit-header-title">О приложении</div>
+</div>
+<div class="kit-content"><div class="about">
+<p class="ver"><b class="kit-title">Eurotracker</b><br><span class="kit-secondary">Версия 1.4.0</span></p>
+<div class="kit-card">
+<div class="kit-card-header">Что это</div>
+<div class="kit-card-body">
+<p>Приложение для удобного отслеживания пересылок почтового оператора «Европочта»: история отправления по трек-номеру и сохранённые закладки.</p>
+</div>
+</div>
+<div class="kit-card">
+<div class="kit-card-header">Юридическая информация</div>
+<div class="kit-card-body">
+<p>Eurotracker — неофициальное приложение. Оно не связано с ЗАО «Интернет-магазин Евроопт» (оператор сервиса evropochta.by) и не является его официальным продуктом.</p>
+<p>Название «Европочта» (Evropochta) и сайт evropochta.by принадлежат ЗАО «Интернет-магазин Евроопт». Они используются здесь только для идентификации сервиса отслеживания.</p>
+<p>Данные трекинга запрашиваются с evropochta.by; приложение не гарантирует их полноту и актуальность.</p>
+</div>
+</div>
+<div class="kit-card">
+<div class="kit-card-header">Конфиденциальность</div>
+<div class="kit-card-body">
+<p>Сохранённые трек-номера, статусы и события хранятся в данных браузера на этом устройстве. Веб-версия обращается напрямую к evropochta.by, а если это не удаётся — через прокси на сервере этого сайта. Прокси ничего не сохраняет, но хостинг может вести журналы запросов. Аналитики нет.</p>
+</div>
+</div>
+<div class="kit-card">
+<div class="kit-card-header">Разработчик</div>
+<div class="kit-card-body">
+<p>Создатель: fuckyouryan</p>
+</div>
+</div>
+</div></div>
+</div>
+<div class="kit-main kit-pane kit-hidden" id="s-none">
+<div class="kit-header">
+<div class="kit-header-title"></div>
+</div>
+<div class="kit-content"><div class="fill"><div class="msg"><span class="big" data-icon="box"></span>Выберите отправление</div></div></div>
+</div>
+</div>
+<div class="kit-popover" id="menu">
+<button type="button" class="kit-menu-item" id="menu-refresh" data-icon="refresh">Обновить</button>
+<button type="button" class="kit-menu-item kit-tint-danger" id="menu-delete" data-icon="trash">Удалить</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
